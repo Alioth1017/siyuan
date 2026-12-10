@@ -1,24 +1,15 @@
-// SiYuan - Refactor your thinking
+// SiYuan - https://github.com/siyuan-note/siyuan
 // Copyright (c) 2020-present, b3log.org
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU Affero General Public License for more details.
-//
-// You should have received a copy of the GNU Affero General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package sql
 
 import (
 	"bytes"
 	"database/sql"
+	"errors"
+	"fmt"
+	"maps"
 	"strings"
 
 	"github.com/88250/gulu"
@@ -35,43 +26,111 @@ import (
 )
 
 type Block struct {
-	ID       string
-	ParentID string
-	RootID   string
-	Hash     string
-	Box      string
-	Path     string
-	HPath    string
-	Name     string
-	Alias    string
-	Memo     string
-	Tag      string
-	Content  string
-	FContent string
-	Markdown string
-	Length   int
-	Type     string
-	SubType  string
-	IAL      string
-	Sort     int
-	Created  string
-	Updated  string
+	ID         string
+	ParentID   string
+	RootID     string
+	Hash       string
+	Box        string
+	Path       string
+	HPath      string
+	Name       string
+	Alias      string
+	Memo       string
+	Tag        string
+	Content    string
+	FContent   string
+	Markdown   string
+	Length     int
+	Type       string
+	SubType    string
+	IAL        string
+	Sort       int
+	Created    string
+	Updated    string
+	inlineMemo string
 }
 
-func updateRootContent(tx *sql.Tx, content, updated, id string) (err error) {
-	stmt := "UPDATE blocks SET content = ?, fcontent = ?, updated = ? WHERE id = ?"
-	if err = execStmtTx(tx, stmt, content, content, updated, id); err != nil {
+func visibleTextMarkContent(node *ast.Node) string {
+	if node.TextMarkInlineMemoContent == "" {
+		return node.Content()
+	}
+	visible := *node
+	visible.TextMarkInlineMemoContent = ""
+	return visible.Content()
+}
+
+func indexedInlineMemos(node *ast.Node) string {
+	var notes strings.Builder
+	ast.Walk(node, func(n *ast.Node, entering bool) ast.WalkStatus {
+		if entering && n.Type == ast.NodeTextMark && n.TextMarkInlineMemoContent != "" {
+			if notes.Len() != 0 {
+				notes.WriteByte(' ')
+			}
+			notes.WriteString(strings.ReplaceAll(n.TextMarkInlineMemoContent, editor.IALValEscNewLine, " "))
+		}
+		return ast.WalkContinue
+	})
+	return normalizeBlockSearchText(notes.String())
+}
+
+// blockRowIDByBlockID 返回指定 block 的 blocks 表隐式 rowid。
+// external content 模式下，blocks_fts 的写操作需以此为定位键。
+func blockRowIDByBlockID(tx *sql.Tx, id string) (rowID int64, err error) {
+	err = tx.QueryRow("SELECT ROWID FROM blocks WHERE id = ?", id).Scan(&rowID)
+	if err == sql.ErrNoRows {
+		err = fmt.Errorf("block rowid not found: %s: %w", id, err)
+	}
+	return
+}
+
+// queryBlockRowIDsTx 批量返回 ids 对应的 blocks rowid，按 id 索引。
+// 与 deleteBlocksByIDs 一致，采用字符串内插 IN 列表（ids 为内核生成的 block id，非用户输入）。
+func queryBlockRowIDsTx(tx *sql.Tx, blocks []*Block) (ret map[string]int64, err error) {
+	ret = map[string]int64{}
+	if 1 > len(blocks) {
 		return
 	}
-	stmt = "UPDATE blocks_fts SET content = ?, fcontent = ?, updated = ? WHERE id = ?"
-	if err = execStmtTx(tx, stmt, content, content, updated, id); err != nil {
+	var ids []string
+	for _, b := range blocks {
+		ids = append(ids, "\""+b.ID+"\"")
+	}
+	stmt := "SELECT id, ROWID FROM blocks WHERE id IN (" + strings.Join(ids, ",") + ")"
+	rows, err := tx.Query(stmt)
+	if err != nil {
+		logging.LogErrorf("query block rowids failed: %s", err)
 		return
 	}
-	if !caseSensitive {
-		stmt = "UPDATE blocks_fts_case_insensitive SET content = ?, fcontent = ?, updated = ? WHERE id = ?"
-		if err = execStmtTx(tx, stmt, content, content, updated, id); err != nil {
+	defer rows.Close()
+	for rows.Next() {
+		var id string
+		var rowID int64
+		if err = rows.Scan(&id, &rowID); err != nil {
+			logging.LogErrorf("scan block rowid failed: %s", err)
 			return
 		}
+		ret[id] = rowID
+	}
+	if err = rows.Err(); err != nil {
+		logging.LogErrorf("iterate block rowids failed: %s", err)
+	}
+	return
+}
+
+// 下列局部更新索引列的路径（updateRootContent、updateBlockContent、indexNode）须先写 blocks_fts、再写 blocks，
+// 以便 FTS 删除旧 token 时仍能从 blocks 读到旧值。
+
+func updateRootContent(tx *sql.Tx, content, updated, ialContent, id string) (err error) {
+	var rowID int64
+	if rowID, err = blockRowIDByBlockID(tx, id); err != nil {
+		return
+	}
+	stmt := "UPDATE blocks_fts SET content = ?, fcontent = ?, ial = ? WHERE rowid = ?"
+	if err = execStmtTx(tx, stmt, content, content, ialContent, rowID); err != nil {
+		return
+	}
+	stmt = "UPDATE blocks SET content = ?, fcontent = ?, updated = ?, ial = ? WHERE id = ?"
+	if err = execStmtTx(tx, stmt, content, content, updated, ialContent, id); err != nil {
+		return
 	}
 	removeBlockCache(id)
 	cache.RemoveBlockIAL(id)
@@ -79,30 +138,31 @@ func updateRootContent(tx *sql.Tx, content, updated, id string) (err error) {
 }
 
 func updateBlockContent(tx *sql.Tx, block *Block) (err error) {
-	stmt := "UPDATE blocks SET content = ? WHERE id = ?"
-	if err = execStmtTx(tx, stmt, block.Content, block.ID); err != nil {
-		tx.Rollback()
+	var rowID int64
+	if rowID, err = blockRowIDByBlockID(tx, block.ID); err != nil {
 		return
 	}
-	stmt = "UPDATE blocks_fts SET content = ? WHERE id = ?"
-	if err = execStmtTx(tx, stmt, block.Content, block.ID); err != nil {
-		tx.Rollback()
+	stmt := "UPDATE blocks_fts SET content = ? WHERE rowid = ?"
+	if err = execStmtTx(tx, stmt, block.Content, rowID); err != nil {
 		return
 	}
-	if !caseSensitive {
-		stmt = "UPDATE blocks_fts_case_insensitive SET content = ? WHERE id = ?"
-		if err = execStmtTx(tx, stmt, block.Content, block.ID); err != nil {
-			tx.Rollback()
-			return
-		}
+	stmt = "UPDATE blocks SET content = ? WHERE id = ?"
+	if err = execStmtTx(tx, stmt, block.Content, block.ID); err != nil {
+		return
 	}
 
 	putBlockCache(block)
 	return
 }
 
-func indexNode(tx *sql.Tx, id string) (err error) {
-	bt := treenode.GetBlockTree(id)
+func normalizeBlockSearchText(text string) string {
+	// 零宽空格和标签末尾的连接符不参与索引匹配。
+	text = strings.ReplaceAll(text, editor.Zwsp, "")
+	return strings.ReplaceAll(text, string(gulu.ZWJ)+"#", "#")
+}
+
+func indexNode(tx *sql.Tx, id, boxID string) (err error) {
+	bt := treenode.GetBlockTreeInExactBox(id, boxID)
 	if nil == bt {
 		return
 	}
@@ -116,56 +176,78 @@ func indexNode(tx *sql.Tx, id string) (err error) {
 	if nil == node {
 		return
 	}
-
-	content := NodeStaticContent(node, nil, true, indexAssetPath, true)
-	content = strings.ReplaceAll(content, editor.Zwsp, "")
-	stmt := "UPDATE blocks SET content = ? WHERE id = ?"
-	if err = execStmtTx(tx, stmt, content, id); err != nil {
-		tx.Rollback()
-		return
-	}
-	stmt = "UPDATE blocks_fts SET content = ? WHERE id = ?"
-	if err = execStmtTx(tx, stmt, content, id); err != nil {
-		tx.Rollback()
-		return
-	}
-	if !caseSensitive {
-		stmt = "UPDATE blocks_fts_case_insensitive SET content = ? WHERE id = ?"
-		if err = execStmtTx(tx, stmt, content, id); err != nil {
-			tx.Rollback()
-			return
+	if node.Type == ast.NodeAttributeView {
+		viewBoxID := ""
+		if IsEncryptedBoxFn != nil && IsEncryptedBoxFn(bt.BoxID) {
+			viewBoxID = bt.BoxID
 		}
+		text, readErr := readAttributeViewSearchContent(node.AttributeViewID, viewBoxID)
+		if errors.Is(readErr, av.ErrViewNotFound) {
+			return nil
+		}
+		if readErr != nil {
+			return readErr
+		}
+		rowID, rowErr := blockRowIDByBlockID(tx, id)
+		if errors.Is(rowErr, sql.ErrNoRows) {
+			return nil
+		}
+		if rowErr != nil {
+			return rowErr
+		}
+		if err = writeAttributeViewSearchContent(tx, rowID, text); err != nil {
+			return err
+		}
+		removeBlockCache(id)
+		return nil
 	}
+
+	block, _ := buildBlockFromNode(node, tree)
+	var rowID int64
+	if rowID, err = blockRowIDByBlockID(tx, id); err != nil {
+		tx.Rollback()
+		return
+	}
+	stmt := "UPDATE blocks_fts SET content = ?, fcontent = ? WHERE rowid = ?"
+	if err = execStmtTx(tx, stmt, block.Content, block.FContent, rowID); err != nil {
+		tx.Rollback()
+		return
+	}
+	stmt = "UPDATE blocks SET content = ?, fcontent = ?, length = ? WHERE id = ?"
+	if err = execStmtTx(tx, stmt, block.Content, block.FContent, block.Length, id); err != nil {
+		tx.Rollback()
+		return
+	}
+	removeBlockCache(id)
+	putBlockCache(block)
 	return
 }
 
 func NodeStaticContent(node *ast.Node, excludeTypes []string, includeTextMarkATitleURL, includeAssetPath, fullAttrView bool) string {
-	if nil == node {
-		return ""
-	}
-
-	if ast.NodeAttributeView == node.Type {
-		if fullAttrView {
-			return getAttributeViewContent(node.AttributeViewID)
-		}
-
-		ret, _ := av.GetAttributeViewName(node.AttributeViewID)
-		return ret
-	}
-	return nodeStaticContent(node, excludeTypes, includeTextMarkATitleURL, includeAssetPath)
+	return nodeStaticContent(node, excludeTypes, includeTextMarkATitleURL, includeAssetPath, fullAttrView, false, true)
 }
 
-func nodeStaticContent(node *ast.Node, excludeTypes []string, includeTextMarkATitleURL, includeAssetPath bool) string {
+// NodeStaticContentWithoutOCRAssets 与 NodeStaticContent 相同，但不读取资源的 OCR 文本。
+func NodeStaticContentWithoutOCRAssets(node *ast.Node, excludeTypes []string, includeTextMarkATitleURL, includeAssetPath, fullAttrView bool) string {
+	return nodeStaticContent(node, excludeTypes, includeTextMarkATitleURL, includeAssetPath, fullAttrView, false, false)
+}
+
+func nodeStaticContent(node *ast.Node, excludeTypes []string, includeTextMarkATitleURL, includeAssetPath, fullAttrView, unescapeBlockRef, includeOCRAssets bool) string {
 	if nil == node {
 		return ""
 	}
 
 	if ast.NodeDocument == node.Type {
-		return node.IALAttr("title")
+		return html.EscapeHTMLStr(treenode.ReadDocumentTitle(node).Text)
 	}
 
 	if ast.NodeAttributeView == node.Type {
-		return ""
+		if fullAttrView {
+			return av.GetAttributeViewContent(node.AttributeViewID)
+		}
+
+		ret, _ := av.GetAttributeViewName(node.AttributeViewID)
+		return html.EscapeHTMLStr(ret)
 	}
 
 	buf := bytes.Buffer{}
@@ -173,6 +255,17 @@ func nodeStaticContent(node *ast.Node, excludeTypes []string, includeTextMarkATi
 	lastSpace := false
 	ast.Walk(node, func(n *ast.Node, entering bool) ast.WalkStatus {
 		if !entering {
+			if ast.NodeTable == n.Type {
+				caption := n.IALAttr("caption")
+				if "" != caption {
+					caption = html.UnescapeHTMLStr(caption)
+					if strings.Contains(caption, "caption-side:") && strings.Contains(caption, "bottom") {
+						caption = gulu.Str.SubStringBetween(caption, ">", "<")
+						buf.WriteByte(' ')
+						buf.WriteString(caption)
+					}
+				}
+			}
 			return ast.WalkContinue
 		}
 
@@ -181,10 +274,19 @@ func nodeStaticContent(node *ast.Node, excludeTypes []string, includeTextMarkATi
 				buf.WriteByte(' ')
 				lastSpace = true
 			}
+			if ast.NodeTabItem == n.Type {
+				if title := treenode.TabTitleParagraph(n); nil != title {
+					buf.WriteString(nodeStaticContent(title, excludeTypes, includeTextMarkATitleURL,
+						includeAssetPath, fullAttrView, unescapeBlockRef, includeOCRAssets))
+					buf.WriteByte(' ')
+				}
+			}
 			if ast.NodeCallout == n.Type {
-				buf.WriteString(n.CalloutType + " ")
+				buf.WriteString(n.CalloutType)
+				buf.WriteString(" ")
 				if "" != n.CalloutIcon && 0 == n.CalloutIconType {
-					buf.WriteString(n.CalloutIcon + " ")
+					buf.WriteString(n.CalloutIcon)
+					buf.WriteString(" ")
 				}
 				if "" != n.CalloutTitle {
 					if titleTree := parse.Inline("", []byte(n.CalloutTitle), luteEngine.ParseOptions); nil != titleTree && nil != titleTree.Root.FirstChild.FirstChild {
@@ -202,11 +304,30 @@ func nodeStaticContent(node *ast.Node, excludeTypes []string, includeTextMarkATi
 			return ast.WalkContinue
 		}
 
+		if ast.NodeCustomBlock == n.Type {
+			if !gulu.Str.Contains(n.Type.String(), excludeTypes) {
+				buf.Write(n.Tokens)
+			}
+			lastSpace = false
+			return ast.WalkSkipChildren
+		}
+
 		if gulu.Str.Contains(n.Type.String(), excludeTypes) {
 			return ast.WalkContinue
 		}
 
 		switch n.Type {
+		case ast.NodeTable:
+			caption := n.IALAttr("caption")
+			if "" != caption {
+				caption = html.UnescapeHTMLStr(caption)
+				if strings.Contains(caption, "caption-side:") && strings.Contains(caption, "bottom") {
+					return ast.WalkContinue
+				}
+				caption = gulu.Str.SubStringBetween(caption, ">", "<")
+				buf.WriteString(caption)
+				buf.WriteByte(' ')
+			}
 		case ast.NodeTableCell:
 			// 表格块写入数据库表时在单元格之间添加空格 https://github.com/siyuan-note/siyuan/issues/7654
 			if 0 < buf.Len() && ' ' != buf.Bytes()[buf.Len()-1] {
@@ -217,7 +338,9 @@ func nodeStaticContent(node *ast.Node, excludeTypes []string, includeTextMarkATi
 			var linkDestStr, ocrText string
 			if nil != linkDest {
 				linkDestStr = linkDest.TokensStr()
-				ocrText = util.GetAssetText(linkDestStr)
+				if includeOCRAssets {
+					ocrText = util.GetAssetText(linkDestStr)
+				}
 			}
 
 			linkText := n.ChildByType(ast.NodeLinkText)
@@ -266,19 +389,25 @@ func nodeStaticContent(node *ast.Node, excludeTypes []string, includeTextMarkATi
 			if n.IsTextMarkType("tag") {
 				buf.WriteByte('#')
 			}
-			buf.WriteString(n.Content())
+			content := visibleTextMarkContent(n)
+			if unescapeBlockRef && treenode.IsBlockRef(n) {
+				content = util.UnescapeHTML(content)
+			}
+			buf.WriteString(content)
 			if n.IsTextMarkType("tag") {
 				buf.WriteByte('#')
 			}
 			if n.IsTextMarkType("a") && includeTextMarkATitleURL {
 				// 搜索不到超链接元素的 URL 和标题 https://github.com/siyuan-note/siyuan/issues/7352
 				if "" != n.TextMarkATitle {
-					buf.WriteString(" " + util.UnescapeHTML(n.TextMarkATitle))
+					buf.WriteString(" ")
+					buf.WriteString(util.UnescapeHTML(n.TextMarkATitle))
 				}
 
 				if !strings.HasPrefix(n.TextMarkAHref, "assets/") || includeAssetPath {
 					href := util.UnescapeHTML(n.TextMarkAHref)
-					buf.WriteString(" " + util.UnescapeHTML(href))
+					buf.WriteString(" ")
+					buf.WriteString(util.UnescapeHTML(href))
 				}
 			}
 		case ast.NodeBackslashContent:
@@ -301,7 +430,11 @@ func BatchGetBlockAttrsWitTrees(ids []string, trees map[string]*parse.Tree) (ret
 
 	hitCache := true
 	for _, id := range ids {
-		ial := cache.GetBlockIAL(id)
+		boxID := ""
+		if tree := trees[id]; nil != tree {
+			boxID = tree.Box
+		}
+		ial := cache.GetBlockIALWithBoxFallback(id, boxID)
 		if nil != ial {
 			ret[id] = ial
 			continue
@@ -329,7 +462,11 @@ func BatchGetBlockAttrs(ids []string) (ret map[string]map[string]string) {
 
 	hitCache := true
 	for _, id := range ids {
-		ial := cache.GetBlockIAL(id)
+		boxID := ""
+		if bt := treenode.GetBlockTree(id); nil != bt {
+			boxID = bt.BoxID
+		}
+		ial := cache.GetBlockIALWithBoxFallback(id, boxID)
 		if nil != ial {
 			ret[id] = ial
 			continue
@@ -355,12 +492,24 @@ func BatchGetBlockAttrs(ids []string) (ret map[string]map[string]string) {
 
 func GetBlockAttrs(id string) (ret map[string]string) {
 	ret = map[string]string{}
-	if cached := cache.GetBlockIAL(id); nil != cached {
+	// 写入端部分路径用 box-aware key、部分用 bare key，这里按 box-aware 优先、bare key 回退查询，
+	// 避免漏掉任一命名空间的更新（如块绑定数据库后写 box-aware key，但旧 bare key 仍是绑定前旧值）。
+	bt := treenode.GetBlockTree(id)
+	boxID := ""
+	if nil != bt {
+		boxID = bt.BoxID
+	}
+	if cached := cache.GetBlockIALWithBoxFallback(id, boxID); nil != cached {
 		ret = cached
 		return
 	}
 
-	tree := loadTreeByBlockID(id)
+	var tree *parse.Tree
+	if nil != bt {
+		tree, _ = filesys.LoadTree(bt.BoxID, bt.Path, luteEngine)
+	} else {
+		tree = loadTreeByBlockID(id)
+	}
 	if nil == tree {
 		return
 	}
@@ -372,11 +521,9 @@ func GetBlockAttrs(id string) (ret map[string]string) {
 func getBlockAttrsFromTree(id string, tree *parse.Tree) (ret map[string]string) {
 	ret = map[string]string{}
 
-	ial := cache.GetBlockIAL(id)
+	ial := cache.GetBlockIALWithBoxFallback(id, tree.Box)
 	if nil != ial {
-		for k, v := range ial {
-			ret[k] = v
-		}
+		maps.Copy(ret, ial)
 		return
 	}
 
@@ -389,7 +536,7 @@ func getBlockAttrsFromTree(id string, tree *parse.Tree) (ret map[string]string) 
 	for _, kv := range node.KramdownIAL {
 		ret[kv[0]] = html.UnescapeAttrVal(kv[1])
 	}
-	cache.PutBlockIAL(id, ret)
+	cache.PutBlockIALInBox(id, tree.Box, ret)
 	return
 }
 

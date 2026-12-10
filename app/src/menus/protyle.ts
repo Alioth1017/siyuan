@@ -1,3 +1,10 @@
+import {canCreateFlashcardFromImage, createFlashcardFromImage} from "../card/flashcardV2ImageEntry";
+import {createImageOCRMenu} from "./imageOCRMenu";
+import {toggleMenu, IMenuSession} from "./menuToggle";
+import {escapeHtmlTextAndAttr} from "../util/escape";
+import {highlightSearchText} from "../util/searchHighlight";
+import {getBlockLinkID} from "../util/nodeID";
+import type {FileTreeGetDocRequestInput} from "../types/api";
 import {
     hasClosestBlock,
     hasClosestByAttribute,
@@ -7,7 +14,11 @@ import {
     isInEmbedBlock
 } from "../protyle/util/hasClosest";
 import {MenuItem} from "./Menu";
-import {focusBlock, focusByRange, focusByWbr, getEditorRange, selectAll,} from "../protyle/util/selection";
+import {getTableCellVerticalAlignmentMenus, setTableCellStyle} from "../protyle/util/tableControl";
+import {createTableHeightMenu} from "../protyle/util/tableHeight";
+import {focusBlock, focusByOffset, focusByWbr, getEditorRange, selectAll} from "../protyle/util/selection";
+import {focusByRange} from "../protyle/util/selectionOffsets";
+import {getViewFoldOccurrenceID, hasViewFoldContext, setViewFoldTransient} from "../protyle/util/viewFold";
 import {
     deleteColumn,
     deleteRow,
@@ -15,44 +26,55 @@ import {
     insertColumn,
     insertRow,
     insertRowAbove,
+    insertTableHeaderRow,
+    isTableHeaderEnabled,
     moveColumnToLeft,
     moveColumnToRight,
     moveRowToDown,
     moveRowToUp,
-    setTableAlign
+    setTableAlign,
+    splitTableCell,
+    toggleTableHeader,
+    transposeTable,
+    updateTableTitle
 } from "../protyle/util/table";
 import {mathRender} from "../protyle/render/mathRender";
 import {transaction, updateTransaction} from "../protyle/wysiwyg/transaction";
 import {openMenu} from "./commonMenuItem";
 import {fetchPost, fetchSyncPost} from "../util/fetch";
 import {Constants} from "../constants";
-import {copyPlainText, readClipboard, setStorageVal, updateHotkeyTip, writeText} from "../protyle/util/compatibility";
-import {preventScroll} from "../protyle/scroll/preventScroll";
+import {copyPlainText, isIOSDevice, isPhablet, setStorageVal, updateHotkeyTip, writeText} from "../protyle/util/compatibility";
+import {usesNativeTextMenu} from "../protyle/wysiwyg/nativeTextMenu";
 import {onGet} from "../protyle/util/onGet";
 import {getAllModels} from "../layout/getAll";
-import {paste, pasteAsPlainText, pasteEscaped} from "../protyle/util/paste";
+import {pasteAndKeepSourceFormat, pasteAsPlainText, pasteEscaped, pasteFromMenu} from "../protyle/util/paste";
 /// #if !MOBILE
 import {openFileById, updateBacklinkGraph} from "../editor/util";
 import {openGlobalSearch} from "../search/util";
 import {openNewWindowById} from "../window/openNewWindow";
+import {openBacklink, openGraph} from "../layout/dock/util";
 /// #endif
 import {getSearch, isMobile} from "../util/functions";
-import {removeFoldHeading} from "../protyle/util/heading";
-import {lineNumberRender} from "../protyle/render/highlightRender";
-import * as dayjs from "dayjs";
+import dayjs from "dayjs";
 import {blockRender} from "../protyle/render/blockRender";
 import {renameAsset} from "../editor/rename";
+import {renderImageDisplay} from "../protyle/render/imageDisplay";
+import {renderImageActions} from "../protyle/render/imageActions";
+import {getImageTitle, setImageTitle} from "../protyle/render/imageTitle";
 import {electronUndo} from "../protyle/undo";
 import {pushBack} from "../mobile/util/MobileBackFoward";
-import {copyPNGByLink, exportAsset} from "./util";
+import {copyPNGByLink, getAssetExportItems, getAssetShareItem, getMediaAssetExportItems, writeAssetToClipboard} from "./util";
 import {removeInlineType} from "../protyle/toolbar/util";
 import {alignImgCenter, alignImgLeft} from "../protyle/wysiwyg/commonHotkey";
-import {checkFold, renameTag} from "../util/noRelyPCFunction";
+import {checkReferenceFold, genTagList, renameTag} from "../util/noRelyPCFunction";
 import {hideElements} from "../protyle/ui/hideElements";
 import {emitOpenMenu} from "../plugin/EventBus";
 import {openMobileFileById} from "../mobile/editor";
-import {openBacklink, openGraph} from "../layout/dock/util";
-import {renderAssetsPreview} from "../asset/renderAssets";
+/// #if MOBILE
+import {openMobileReference} from "../mobile/util/openReference";
+/// #endif
+import {genAssetHTML, renderAssetsPreview} from "../asset/renderAssets";
+import {insertHTML} from "../protyle/util/insertHTML";
 import {upDownHint} from "../util/upDownHint";
 import {hintRenderAssets} from "../protyle/hint/extend";
 import {Menu} from "../plugin/Menu";
@@ -61,49 +83,101 @@ import {popSearch} from "../mobile/menu/search";
 import {showMessage} from "../dialog/message";
 import {img3115} from "../boot/compatibleVersion";
 import {hideTooltip} from "../dialog/tooltip";
-import {clearSelect} from "../protyle/util/clear";
+import {base64ToURL, showBase64ImageSizeLimit} from "../protyle/upload/base64";
+import {setPosition} from "../util/setPosition";
+import {setFold} from "../protyle/util/blockFold";
+import {getAssetExtension, getAssetName, isEncryptedBox} from "../util/pathName";
+import {getHTMLAssetIFrameSrc, isLocalHTMLAssetPath} from "../asset/html";
+import {getHostCapabilities, sanitizeKernelHTML} from "../util/hostCapabilities";
+import {
+    getDistributedTableColumnWidth,
+    isDefaultTableColumnWidth,
+    TABLE_DEFAULT_COLUMN_WIDTH,
+} from "../protyle/util/tableColumnWidth";
+import {getParentDocumentID} from "../protyle/util/parentDocument";
+import {prepareInlineElementBoundaryMutation} from "../protyle/util/inlineElementBoundary";
+import {getZoomFocusScrollAttr, shouldFocusAfterZoom} from "../protyle/util/focusRestore";
 import {scrollCenter} from "../util/highlightById";
-import {base64ToURL} from "../util/image";
+import {
+    getSemanticInlineVisibleText,
+    normalizeSemanticInlineElement,
+    removeSemanticInlineExternalBoundaries,
+    stripSemanticMarkersFromRangeText,
+} from "../protyle/util/inlineElementMarker";
 
-const renderAssetList = (element: Element, k: string, position: IPosition, exts: string[] = []) => {
+const renderAssetPreview = (element: HTMLElement, path: string) => {
+    if (element.dataset.assetPreviewPath === path) {
+        return;
+    }
+    element.dataset.assetPreviewPath = path;
+    element.innerHTML = path ? renderAssetsPreview(path) : window.siyuan.languages.emptyContent;
+};
+
+const renderAssetList = (element: Element, k: string, position: IPosition, exts: string[] = [], session?: IMenuSession,
+                         initial = false) => {
     fetchPost("/api/search/searchAsset", {
         k,
-        exts
+        exts,
+        includeMetadata: true
     }, (response) => {
+        if (session && !session.isCurrent()) {
+            return;
+        }
         let searchHTML = "";
-        response.data.forEach((item: { path: string, hName: string }, index: number) => {
-            searchHTML += `<div data-value="${item.path}" class="b3-list-item${index === 0 ? " b3-list-item--focus" : ""}"><div class="b3-list-item__text">${item.hName}</div></div>`;
+        response.data.forEach((item, index) => {
+            const name = getAssetName(item.path) + getAssetExtension(item.path);
+            const label = highlightSearchText(name, k, window.siyuan.config.search.caseSensitive);
+            searchHTML += `<div data-value="${escapeHtmlTextAndAttr(item.path)}" class="b3-list-item${index === 0 ? " b3-list-item--focus" : ""}"><div class="b3-list-item__text">${label}</div></div>`;
         });
 
         const listElement = element.querySelector(".b3-list");
-        const previewElement = element.querySelector("#preview");
+        const previewElement = element.querySelector<HTMLElement>("#preview");
         const inputElement = element.querySelector("input");
         listElement.innerHTML = searchHTML || `<li class="b3-list--empty">${window.siyuan.languages.emptyContent}</li>`;
-        if (response.data.length > 0) {
-            previewElement.innerHTML = renderAssetsPreview(response.data[0].path);
+        renderAssetPreview(previewElement, response.data[0]?.path || "");
+        const show = () => {
+            /// #if MOBILE
+            if (initial) {
+                window.siyuan.menus.menu.fullscreen();
+            }
+            /// #else
+            window.siyuan.menus.menu.popup(position);
+            /// #endif
+        };
+        if (session) {
+            session.show(show);
         } else {
-            previewElement.innerHTML = window.siyuan.languages.emptyContent;
+            show();
         }
-        /// #if MOBILE
-        window.siyuan.menus.menu.fullscreen();
-        /// #else
-        window.siyuan.menus.menu.popup(position);
-        /// #endif
-        if (!k) {
+        if (!k && !isMobile()) {
             inputElement.select();
         }
     });
 };
 
-export const assetMenu = (protyle: IProtyle, position: IPosition, callback?: (url: string, name: string) => void, exts?: string[]) => {
-    const menu = new Menu(Constants.MENU_BACKGROUND_ASSET);
+export const assetMenu = (protyle: IProtyle, position: IPosition, callback?: (url: string, name: string) => void,
+                          exts?: string[], independent = false) => {
+    if (independent || !position.target) {
+        buildAssetMenu(protyle, position, callback, exts, independent);
+        return;
+    }
+    toggleMenu({
+        target: position.target,
+        build: (_menu, session) => buildAssetMenu(protyle, position, callback, exts, false, session),
+    });
+};
+
+const buildAssetMenu = (protyle: IProtyle, position: IPosition, callback?: (url: string, name: string) => void,
+                        exts?: string[], independent = false, session?: IMenuSession) => {
+    const menu = new Menu(Constants.MENU_BACKGROUND_ASSET, undefined, independent);
     if (menu.isOpen) {
         return;
     }
+    const showPreview = !isMobile() && window.outerWidth >= window.outerWidth / 2 + 260;
     menu.addItem({
         iconHTML: "",
         type: "readonly",
-        label: `<div class="fn__flex" style="max-height: ${isMobile() ? "80" : "50"}vh">
+        label: `<div class="fn__flex${showPreview ? " asset-menu--preview" : ""}" style="max-height: ${isMobile() ? "80" : "50"}vh">
 <div class="fn__flex-column" style="${isMobile() ? "width:100%" : "min-width: 260px;max-width:420px"}">
     <div class="fn__flex" style="margin: 0 8px 4px 8px">
         <input class="b3-text-field fn__flex-1"/>
@@ -112,21 +186,21 @@ export const assetMenu = (protyle: IProtyle, position: IPosition, callback?: (ur
         <span class="fn__space"></span>
         <span data-type="next" class="block__icon block__icon--show"><svg><use xlink:href="#iconRight"></use></svg></span>
     </div>
-    <div class="b3-list fn__flex-1 b3-list--background" style="position: relative"><img style="margin: 0 auto;display: block;width: 64px;height: 64px" src="/stage/loading-pure.svg"></div>
+    <div class="b3-list fn__flex-1 b3-list--background" style="position: relative"><div class="fn__flex" style="height:64px;align-items:center;justify-content:center"><span class="b3-loading" aria-hidden="true"></span></div></div>
 </div>
-<div id="preview" style="width: 360px;display: ${isMobile() || window.outerWidth < window.outerWidth / 2 + 260 ? "none" : "flex"};padding: 8px;overflow: auto;justify-content: center;align-items: center;word-break: break-all;"></div>
+<div id="preview" style="width: 360px;display: ${showPreview ? "flex" : "none"};min-height: 0;padding: 8px;overflow: auto;justify-content: center;align-items: center;word-break: break-all;"></div>
 </div>`,
         bind(element) {
             element.style.maxWidth = "none";
             const listElement = element.querySelector(".b3-list");
-            const previewElement = element.querySelector("#preview");
+            const previewElement = element.querySelector<HTMLElement>("#preview");
             listElement.addEventListener("mouseover", (event) => {
                 const target = event.target as HTMLElement;
                 const hoverItemElement = hasClosestByClassName(target, "b3-list-item");
                 if (!hoverItemElement) {
                     return;
                 }
-                previewElement.innerHTML = renderAssetsPreview(hoverItemElement.getAttribute("data-value"));
+                renderAssetPreview(previewElement, hoverItemElement.getAttribute("data-value"));
             });
             const inputElement = element.querySelector("input");
             inputElement.addEventListener("keydown", (event: KeyboardEvent) => {
@@ -137,7 +211,7 @@ export const assetMenu = (protyle: IProtyle, position: IPosition, callback?: (ur
                 if (!isEmpty) {
                     const currentElement = upDownHint(listElement, event);
                     if (currentElement) {
-                        previewElement.innerHTML = renderAssetsPreview(currentElement.getAttribute("data-value"));
+                        renderAssetPreview(previewElement, currentElement.getAttribute("data-value"));
                         event.stopPropagation();
                     }
                 }
@@ -147,6 +221,9 @@ export const assetMenu = (protyle: IProtyle, position: IPosition, callback?: (ur
                         const currentElement = element.querySelector(".b3-list-item--focus");
                         if (callback) {
                             callback(currentElement.getAttribute("data-value"), currentElement.textContent);
+                            if (independent) {
+                                menu.close();
+                            }
                         } else {
                             hintRenderAssets(currentElement.getAttribute("data-value"), protyle);
                             window.siyuan.menus.menu.remove();
@@ -169,11 +246,11 @@ export const assetMenu = (protyle: IProtyle, position: IPosition, callback?: (ur
                     return;
                 }
                 event.stopPropagation();
-                renderAssetList(element, inputElement.value, position, exts);
+                renderAssetList(element, inputElement.value, position, exts, session);
             });
             inputElement.addEventListener("compositionend", (event: InputEvent) => {
                 event.stopPropagation();
-                renderAssetList(element, inputElement.value, position, exts);
+                renderAssetList(element, inputElement.value, position, exts, session);
             });
             element.lastElementChild.addEventListener("click", (event) => {
                 const target = event.target as HTMLElement;
@@ -195,13 +272,16 @@ export const assetMenu = (protyle: IProtyle, position: IPosition, callback?: (ur
                     const currentURL = listItemElement.getAttribute("data-value");
                     if (callback) {
                         callback(currentURL, listItemElement.textContent);
+                        if (independent) {
+                            menu.close();
+                        }
                     } else {
                         hintRenderAssets(currentURL, protyle);
                         window.siyuan.menus.menu.remove();
                     }
                 }
             });
-            renderAssetList(element, "", position, exts);
+            renderAssetList(element, "", position, exts, session, true);
         }
     });
 };
@@ -212,7 +292,6 @@ export const fileAnnotationRefMenu = (protyle: IProtyle, refElement: HTMLElement
         return;
     }
     hideElements(["util", "toolbar", "hint"], protyle);
-    const id = nodeElement.getAttribute("data-node-id");
     let oldHTML = nodeElement.outerHTML;
     window.siyuan.menus.menu.remove();
     window.siyuan.menus.menu.element.setAttribute("data-name", Constants.MENU_INLINE_FILE_ANNOTATION_REF);
@@ -228,7 +307,7 @@ export const fileAnnotationRefMenu = (protyle: IProtyle, refElement: HTMLElement
             anchorElement.value = refElement.textContent;
             const inputEvent = () => {
                 if (anchorElement.value) {
-                    refElement.innerHTML = Lute.EscapeHTMLStr(anchorElement.value);
+                    refElement.innerHTML = escapeHtmlTextAndAttr(anchorElement.value);
                 } else {
                     refElement.innerHTML = "*";
                 }
@@ -259,11 +338,11 @@ export const fileAnnotationRefMenu = (protyle: IProtyle, refElement: HTMLElement
             });
         }
     }).element);
-    window.siyuan.menus.menu.append(new MenuItem({type: "separator"}).element);
+    window.siyuan.menus.menu.append(new MenuItem({id: "separator_turnInto", type: "separator"}).element);
     window.siyuan.menus.menu.append(new MenuItem({
         id: "turnInto",
         label: window.siyuan.languages.turnInto,
-        icon: "iconRefresh",
+        icon: "iconTurnInto",
         submenu: [{
             id: "text",
             iconHTML: "",
@@ -271,7 +350,7 @@ export const fileAnnotationRefMenu = (protyle: IProtyle, refElement: HTMLElement
             click() {
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
                 removeInlineType(refElement, "file-annotation-ref", protyle.toolbar.range);
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
                 oldHTML = nodeElement.outerHTML;
             }
         }, {
@@ -282,7 +361,7 @@ export const fileAnnotationRefMenu = (protyle: IProtyle, refElement: HTMLElement
                 refElement.insertAdjacentHTML("beforebegin", refElement.innerHTML + " ");
                 refElement.textContent = "*";
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
                 oldHTML = nodeElement.outerHTML;
             }
         }]
@@ -295,15 +374,14 @@ export const fileAnnotationRefMenu = (protyle: IProtyle, refElement: HTMLElement
             refElement.insertAdjacentHTML("afterend", "<wbr>");
             refElement.remove();
             nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-            updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+            updateTransaction(protyle, nodeElement, oldHTML);
             focusByWbr(nodeElement, protyle.toolbar.range);
             oldHTML = nodeElement.outerHTML;
         }
     }).element);
 
-    if (protyle?.app?.plugins) {
+    if (protyle) {
         emitOpenMenu({
-            plugins: protyle.app.plugins,
             type: "open-menu-fileannotationref",
             detail: {
                 protyle,
@@ -328,7 +406,7 @@ export const fileAnnotationRefMenu = (protyle: IProtyle, refElement: HTMLElement
     window.siyuan.menus.menu.removeCB = () => {
         if (nodeElement.outerHTML !== oldHTML) {
             nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-            updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+            updateTransaction(protyle, nodeElement, oldHTML);
         }
 
         const currentRange = getSelection().rangeCount === 0 ? undefined : getSelection().getRangeAt(0);
@@ -341,7 +419,7 @@ export const fileAnnotationRefMenu = (protyle: IProtyle, refElement: HTMLElement
 };
 
 export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
-    const nodeElement = hasClosestBlock(element);
+    let nodeElement = hasClosestBlock(element) as HTMLElement;
     if (!nodeElement) {
         return;
     }
@@ -356,30 +434,20 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
             id: "anchor",
             iconHTML: "",
             type: "readonly",
-            label: `<input style="margin: 4px 0" class="b3-text-field fn__block" placeholder="${window.siyuan.languages.anchor}">`,
+            label: `<input ${Constants.ATTRIBUTE_MENU_KEYMAP}="true" style="margin: 4px 0" class="b3-text-field fn__block" placeholder="${window.siyuan.languages.anchor}">`,
             bind(menuItemElement) {
                 const inputElement = menuItemElement.querySelector("input");
                 inputElement.value = element.getAttribute("data-subtype") === "d" ? "" : element.textContent;
                 inputElement.addEventListener("input", () => {
                     if (inputElement.value) {
                         // 不能使用 textContent，否则 < 会变为 &lt;
-                        element.innerHTML = Lute.EscapeHTMLStr(inputElement.value).trim() || refBlockId;
+                        element.innerHTML = escapeHtmlTextAndAttr(inputElement.value).trim() || refBlockId;
                     } else {
                         fetchPost("/api/block/getRefText", {id: refBlockId}, (response) => {
-                            element.innerHTML = response.data;
+                            element.innerHTML = sanitizeKernelHTML(response.data);
                         });
                     }
                     element.setAttribute("data-subtype", inputElement.value ? "s" : "d");
-                });
-                inputElement.addEventListener("keydown", (event) => {
-                    if (event.isComposing) {
-                        return;
-                    }
-                    if (event.key === "Enter" && !event.isComposing) {
-                        window.siyuan.menus.menu.remove();
-                    } else if (electronUndo(event)) {
-                        return;
-                    }
                 });
             }
         }).element);
@@ -395,7 +463,7 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
         icon: "iconOpen",
         accelerator: window.siyuan.config.keymap.editor.general.openBy.custom + "/" + window.siyuan.languages.click,
         click() {
-            checkFold(refBlockId, (zoomIn, action, isRoot) => {
+            checkReferenceFold(refBlockId, (zoomIn, action, isRoot) => {
                 if (!isRoot) {
                     action.push(Constants.CB_GET_HL);
                 }
@@ -414,7 +482,7 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
         icon: "iconEyeoff",
         accelerator: window.siyuan.config.keymap.editor.general.refTab.custom + "/" + updateHotkeyTip("⌘" + window.siyuan.languages.click),
         click() {
-            checkFold(refBlockId, (zoomIn) => {
+            checkReferenceFold(refBlockId, (zoomIn) => {
                 openFileById({
                     app: protyle.app,
                     id: refBlockId,
@@ -429,9 +497,11 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
         id: "insertRight",
         label: window.siyuan.languages.insertRight,
         icon: "iconLayoutRight",
-        accelerator: window.siyuan.config.keymap.editor.general.insertRight.custom + "/" + updateHotkeyTip("⌥" + window.siyuan.languages.click),
+        accelerator: window.siyuan.config.keymap.editor.general.insertRight.custom +
+            (window.siyuan.config.keymap.editor.general.insertRight.custom ? "/" : "") +
+            updateHotkeyTip("⌥" + window.siyuan.languages.click),
         click() {
-            checkFold(refBlockId, (zoomIn, action, isRoot) => {
+            checkReferenceFold(refBlockId, (zoomIn, action, isRoot) => {
                 if (!isRoot) {
                     action.push(Constants.CB_GET_HL);
                 }
@@ -451,7 +521,7 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
         icon: "iconLayoutBottom",
         accelerator: window.siyuan.config.keymap.editor.general.insertBottom.custom + (window.siyuan.config.keymap.editor.general.insertBottom.custom ? "/" : "") + updateHotkeyTip("⇧" + window.siyuan.languages.click),
         click() {
-            checkFold(refBlockId, (zoomIn, action, isRoot) => {
+            checkReferenceFold(refBlockId, (zoomIn, action, isRoot) => {
                 if (!isRoot) {
                     action.push(Constants.CB_GET_HL);
                 }
@@ -485,6 +555,7 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
             openBacklink({
                 app: protyle.app,
                 blockId: refBlockId,
+                notebookId: protyle.notebookId,
             });
         }
     }).element);
@@ -497,6 +568,7 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
             openGraph({
                 app: protyle.app,
                 blockId: refBlockId,
+                notebookId: protyle.notebookId,
             });
         }
     }).element);
@@ -512,9 +584,9 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
                 click() {
                     element.setAttribute("data-subtype", "d");
                     fetchPost("/api/block/getRefText", {id: refBlockId}, (response) => {
-                        element.innerHTML = response.data;
+                        element.innerHTML = sanitizeKernelHTML(response.data);
                         nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                        updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                        updateTransaction(protyle, nodeElement, oldHTML);
                         oldHTML = nodeElement.outerHTML;
                     });
                     focusByRange(protyle.toolbar.range);
@@ -528,7 +600,7 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
                 click() {
                     element.setAttribute("data-subtype", "s");
                     nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                    updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                    updateTransaction(protyle, nodeElement, oldHTML);
                     focusByRange(protyle.toolbar.range);
                     oldHTML = nodeElement.outerHTML;
                 }
@@ -541,7 +613,7 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
             click() {
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
                 removeInlineType(element, "block-ref", protyle.toolbar.range);
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
                 oldHTML = nodeElement.outerHTML;
             }
         }, {
@@ -552,7 +624,7 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
                 element.setAttribute("data-subtype", "s");
                 element.textContent = "*";
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
                 focusByRange(protyle.toolbar.range);
                 oldHTML = nodeElement.outerHTML;
             }
@@ -565,18 +637,18 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
                 element.setAttribute("data-subtype", "s");
                 element.textContent = "*";
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
                 focusByRange(protyle.toolbar.range);
                 oldHTML = nodeElement.outerHTML;
             }
         }, {
             id: "link",
-            label: window.siyuan.languages.link,
+            label: window.siyuan.languages.hyperlink,
             iconHTML: "",
             click() {
                 element.outerHTML = `<span data-type="a" data-href="siyuan://blocks/${element.getAttribute("data-id")}">${element.innerHTML}</span><wbr>`;
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
                 focusByWbr(nodeElement, protyle.toolbar.range);
                 oldHTML = nodeElement.outerHTML;
             }
@@ -587,42 +659,59 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
                 iconHTML: "",
                 label: window.siyuan.languages.blockEmbed,
                 click() {
-                    const html = `<div data-content="select * from blocks where id='${refBlockId}'" data-node-id="${id}" data-type="NodeBlockQueryEmbed" class="render-node" updated="${dayjs().format("YYYYMMDDHHmmss")}">${nodeElement.querySelector(".protyle-attr").outerHTML}</div>`;
-                    nodeElement.outerHTML = html;
-                    updateTransaction(protyle, id, html, oldHTML);
+                    nodeElement.insertAdjacentHTML("afterend", `<div data-content="select * from blocks where id='${refBlockId}'" data-node-id="${id}" data-type="NodeBlockQueryEmbed" class="render-node" updated="${dayjs().format("YYYYMMDDHHmmss")}">${nodeElement.querySelector(".protyle-attr").outerHTML}</div>`);
+                    nodeElement = nodeElement.nextElementSibling as HTMLElement;
+                    nodeElement.previousElementSibling.remove();
+                    updateTransaction(protyle, nodeElement, oldHTML);
                     blockRender(protyle, protyle.wysiwyg.element);
                     oldHTML = nodeElement.outerHTML;
                 }
             });
         }
-        submenu.push({
-            id: "defBlock",
-            iconHTML: "",
-            label: window.siyuan.languages.defBlock,
-            click() {
-                fetchPost("/api/block/swapBlockRef", {
-                    refID: id,
-                    defID: refBlockId,
-                    includeChildren: false
-                });
-            }
-        });
-        submenu.push({
-            id: "defBlockChildren",
-            iconHTML: "",
-            label: window.siyuan.languages.defBlockChildren,
-            click() {
-                fetchPost("/api/block/swapBlockRef", {
-                    refID: id,
-                    defID: refBlockId,
-                    includeChildren: true
-                });
-            }
-        });
+        if (!protyle.lite) {
+            submenu.push({
+                id: "defBlock",
+                iconHTML: "",
+                label: window.siyuan.languages.defBlock,
+                submenu: [false, true].map((originalToEmbed) => ({
+                    id: originalToEmbed ? "originalToEmbed" : "originalToRef",
+                    iconHTML: "",
+                    label: originalToEmbed ? window.siyuan.languages.originalToEmbed : window.siyuan.languages.originalToRef,
+                    click() {
+                        protyle.wysiwyg.flushPendingInput();
+                        transaction(protyle, [{
+                            action: "swapBlockRef",
+                            id,
+                            blockID: refBlockId,
+                            data: {includeChildren: false, originalToEmbed}
+                        }], []);
+                    }
+                }))
+            });
+            submenu.push({
+                id: "defBlockChildren",
+                iconHTML: "",
+                label: window.siyuan.languages.defBlockChildren,
+                submenu: [false, true].map((originalToEmbed) => ({
+                    id: originalToEmbed ? "originalToEmbed" : "originalToRef",
+                    iconHTML: "",
+                    label: originalToEmbed ? window.siyuan.languages.originalToEmbed : window.siyuan.languages.originalToRef,
+                    click() {
+                        protyle.wysiwyg.flushPendingInput();
+                        transaction(protyle, [{
+                            action: "swapBlockRef",
+                            id,
+                            blockID: refBlockId,
+                            data: {includeChildren: true, originalToEmbed}
+                        }], []);
+                    }
+                }))
+            });
+        }
         window.siyuan.menus.menu.append(new MenuItem({
             id: "turnInto",
             label: window.siyuan.languages.turnInto,
-            icon: "iconRefresh",
+            icon: "iconTurnInto",
             submenu
         }).element);
     }
@@ -634,6 +723,16 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
             writeText(protyle.lute.BlockDOM2StdMd(element.outerHTML).trim());
         }
     }).element);
+    /// #if MOBILE
+    window.siyuan.menus.menu.append(new MenuItem({
+        id: "viewRefContent",
+        label: window.siyuan.languages.viewRefContent,
+        icon: "iconPreview",
+        click: () => {
+            void openMobileReference(protyle, refBlockId);
+        }
+    }).element);
+    /// #endif
     if (!protyle.disabled) {
         window.siyuan.menus.menu.append(new MenuItem({
             id: "cut",
@@ -645,7 +744,7 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
                 element.insertAdjacentHTML("afterend", "<wbr>");
                 element.remove();
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
                 focusByWbr(nodeElement, protyle.toolbar.range);
                 oldHTML = nodeElement.outerHTML;
             }
@@ -658,15 +757,14 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
                 element.insertAdjacentHTML("afterend", "<wbr>");
                 element.remove();
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
                 focusByWbr(nodeElement, protyle.toolbar.range);
                 oldHTML = nodeElement.outerHTML;
             }
         }).element);
     }
-    if (protyle?.app?.plugins) {
+    if (protyle) {
         emitOpenMenu({
-            plugins: protyle.app.plugins,
             type: "open-menu-blockref",
             detail: {
                 protyle,
@@ -690,11 +788,13 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
     window.siyuan.menus.menu.data = element;
     window.siyuan.menus.menu.element.setAttribute("data-from", popoverElement ? popoverElement.dataset.level + "popover" : "app");
     if (!protyle.disabled) {
-        window.siyuan.menus.menu.element.querySelector("input").select();
+        if (!isMobile()) {
+            window.siyuan.menus.menu.element.querySelector("input").select();
+        }
         window.siyuan.menus.menu.removeCB = () => {
             if (nodeElement.outerHTML !== oldHTML) {
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
             }
             const currentRange = getSelection().rangeCount === 0 ? undefined : getSelection().getRangeAt(0);
             if (currentRange && !protyle.element.contains(currentRange.startContainer)) {
@@ -708,13 +808,21 @@ export const refMenu = (protyle: IProtyle, element: HTMLElement) => {
 
 export const contentMenu = (protyle: IProtyle, nodeElement: Element) => {
     const range = getEditorRange(nodeElement);
+    /// #if MOBILE
+    const rangeTarget = range.startContainer.nodeType === Node.ELEMENT_NODE ?
+        range.startContainer as HTMLElement : range.startContainer.parentElement;
+    if (isIOSDevice() && rangeTarget && !isInEmbedBlock(rangeTarget) &&
+        usesNativeTextMenu(rangeTarget, protyle.wysiwyg.element)) {
+        // 所有正文菜单入口统一交给系统，避免异步菜单在选区切换后短暂覆盖文字。
+        protyle.toolbar.subElement.classList.add("fn__none");
+        return;
+    }
+    /// #endif
     window.siyuan.menus.menu.remove();
     window.siyuan.menus.menu.element.setAttribute("data-name", Constants.MENU_INLINE_CONTEXT);
-    /// #if MOBILE
-    protyle.toolbar.showContent(protyle, range, nodeElement);
-    /// #else
+    /// #if !MOBILE
     const oldHTML = nodeElement.outerHTML;
-    const id = nodeElement.getAttribute("data-node-id");
+    const captionElement = hasClosestByTag(range.startContainer, "CAPTION");
     if (range.toString() !== "" || (range.cloneContents().childNodes[0] as HTMLElement)?.classList?.contains("emoji")) {
         window.siyuan.menus.menu.append(new MenuItem({
             id: "copy",
@@ -728,15 +836,24 @@ export const contentMenu = (protyle: IProtyle, nodeElement: Element) => {
             }
         }).element);
         window.siyuan.menus.menu.append(new MenuItem({
+            id: "copyRichText",
+            label: window.siyuan.languages.copyRichText,
+            accelerator: window.siyuan.config.keymap.editor.general.copyRichText.custom,
+            click() {
+                focusByRange(getEditorRange(nodeElement));
+                protyle.wysiwyg.copyRichText();
+            }
+        }).element);
+        window.siyuan.menus.menu.append(new MenuItem({
             id: "copyPlainText",
             label: window.siyuan.languages.copyPlainText,
             accelerator: window.siyuan.config.keymap.editor.general.copyPlainText.custom,
             click() {
                 focusByRange(getEditorRange(nodeElement));
-                copyPlainText(getSelection().getRangeAt(0).toString());
+                copyPlainText(stripSemanticMarkersFromRangeText(getSelection().getRangeAt(0)));
             }
         }).element);
-        if (protyle.disabled) {
+        if (protyle.disabled || captionElement) {
             return;
         }
         window.siyuan.menus.menu.append(new MenuItem({
@@ -756,11 +873,12 @@ export const contentMenu = (protyle: IProtyle, nodeElement: Element) => {
             label: window.siyuan.languages.delete,
             click() {
                 const currentRange = getEditorRange(nodeElement);
+                prepareInlineElementBoundaryMutation(currentRange);
                 currentRange.insertNode(document.createElement("wbr"));
                 currentRange.extractContents();
                 focusByWbr(nodeElement, currentRange);
                 focusByRange(currentRange);
-                updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
             }
         }).element);
     } else {
@@ -781,11 +899,10 @@ export const contentMenu = (protyle: IProtyle, nodeElement: Element) => {
                     id: "copyPlainText",
                     label: window.siyuan.languages.copyPlainText,
                     click() {
-                        copyPlainText(inlineElement.textContent);
+                        copyPlainText(getSemanticInlineVisibleText(inlineElement));
                     }
                 }).element);
                 if (!protyle.disabled) {
-                    const id = nodeElement.getAttribute("data-node-id");
                     window.siyuan.menus.menu.append(new MenuItem({
                         id: "cut",
                         icon: "iconCut",
@@ -796,7 +913,7 @@ export const contentMenu = (protyle: IProtyle, nodeElement: Element) => {
                             inlineElement.insertAdjacentHTML("afterend", "<wbr>");
                             inlineElement.remove();
                             nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                            updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                            updateTransaction(protyle, nodeElement, oldHTML);
                             focusByWbr(nodeElement, protyle.toolbar.range);
                         }
                     }).element);
@@ -808,35 +925,39 @@ export const contentMenu = (protyle: IProtyle, nodeElement: Element) => {
                             inlineElement.insertAdjacentHTML("afterend", "<wbr>");
                             inlineElement.remove();
                             nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                            updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
+                            updateTransaction(protyle, nodeElement, oldHTML);
                             focusByWbr(nodeElement, protyle.toolbar.range);
                         }
                     }).element);
                 }
                 window.siyuan.menus.menu.append(new MenuItem({
+                    id: "separator_paste",
                     type: "separator",
                 }).element);
             }
         }
     }
-    if (!protyle.disabled) {
+    if (!protyle.disabled && !captionElement) {
         window.siyuan.menus.menu.append(new MenuItem({
             id: "paste",
             label: window.siyuan.languages.paste,
             icon: "iconPaste",
             accelerator: "⌘V",
-            async click() {
+            async click(_element, event) {
                 focusByRange(getEditorRange(nodeElement));
-                if (document.queryCommandSupported("paste")) {
-                    document.execCommand("paste");
-                } else {
-                    try {
-                        const text = await readClipboard();
-                        paste(protyle, Object.assign(text, {target: nodeElement as HTMLElement}));
-                    } catch (e) {
-                        console.log(e);
-                    }
+                try {
+                    await pasteFromMenu(protyle, nodeElement as HTMLElement, event?.isTrusted === true);
+                } catch (error) {
+                    console.log(error);
                 }
+            }
+        }).element);
+        window.siyuan.menus.menu.append(new MenuItem({
+            id: "pasteAndKeepSourceFormat",
+            label: window.siyuan.languages.pasteAndKeepSourceFormat,
+            click() {
+                focusByRange(getEditorRange(nodeElement));
+                pasteAndKeepSourceFormat(protyle, nodeElement as HTMLElement);
             }
         }).element);
         window.siyuan.menus.menu.append(new MenuItem({
@@ -857,19 +978,37 @@ export const contentMenu = (protyle: IProtyle, nodeElement: Element) => {
             }
         }).element);
     }
-    window.siyuan.menus.menu.append(new MenuItem({
-        id: "selectAll",
-        label: window.siyuan.languages.selectAll,
-        icon: "iconSelect",
-        accelerator: "⌘A",
-        click() {
-            selectAll(protyle, nodeElement, range);
-        }
-    }).element);
-    if (nodeElement.classList.contains("table") && !protyle.disabled) {
-        const cellElement = hasClosestByTag(range.startContainer, "TD") || hasClosestByTag(range.startContainer, "TH");
+    if (!captionElement) {
+        window.siyuan.menus.menu.append(new MenuItem({
+            id: "selectAll",
+            label: window.siyuan.languages.selectAll,
+            icon: "iconSelectAll",
+            accelerator: "⌘A",
+            click() {
+                selectAll(protyle, nodeElement, range);
+            }
+        }).element);
+    }
+    const cellContext = getTableCellRichContext(protyle);
+    if ((nodeElement.classList.contains("table") || cellContext) && !protyle.disabled && !cellContext?.owner.disabled) {
+        const cellElement = cellContext?.cell || hasClosestByTag(range.startContainer, "TD") || hasClosestByTag(range.startContainer, "TH");
         if (cellElement) {
-            const tableMenus = tableMenu(protyle, nodeElement, cellElement as HTMLTableCellElement, range);
+            const tableRange = cellContext ? document.createRange() : range;
+            if (cellContext) {
+                tableRange.selectNodeContents(cellElement);
+                tableRange.collapse(true);
+            }
+            const tableMenus = tableMenu(cellContext?.owner || protyle,
+                cellContext ? cellElement.closest('[data-type="NodeTable"]') : nodeElement,
+                cellElement as HTMLTableCellElement, tableRange);
+            if (cellContext) {
+                prepareTableCellMenuItems([...tableMenus.insertMenus, ...tableMenus.removeMenus,
+                    ...tableMenus.otherMenus, ...tableMenus.other2Menus], () => {
+                    cellContext.finish();
+                    tableRange.selectNodeContents(cellElement);
+                    tableRange.collapse(true);
+                });
+            }
             if (tableMenus.insertMenus.length > 0) {
                 window.siyuan.menus.menu.append(new MenuItem({
                     id: "separator_1",
@@ -902,9 +1041,9 @@ export const contentMenu = (protyle: IProtyle, nodeElement: Element) => {
         }
     }
     /// #endif
-    if (protyle?.app?.plugins) {
-        emitOpenMenu({
-            plugins: protyle.app.plugins,
+    let pluginMenus: IMenu[] = [];
+    if (protyle) {
+        pluginMenus = emitOpenMenu({
             type: "open-menu-content",
             detail: {
                 protyle,
@@ -912,26 +1051,38 @@ export const contentMenu = (protyle: IProtyle, nodeElement: Element) => {
                 element: nodeElement,
             },
             separatorPosition: "top",
+            appendToMenu: !isMobile(),
         });
     }
+    /// #if MOBILE
+    protyle.toolbar.showContent(protyle, range, nodeElement, pluginMenus);
+    /// #endif
 };
 
-export const enterBack = (protyle: IProtyle, id: string) => {
+export const enterBack = (protyle: IProtyle, id: string, focusPosition?: { start: number, end: number }) => {
+    if (protyle.lite) {
+        return;
+    }
     if (!protyle.block.showAll) {
-        const ids = protyle.path.split("/");
-        if (ids.length > 2) {
+        const parentDocumentID = getParentDocumentID({
+            path: protyle.path,
+            notebookID: protyle.notebookId,
+            rootID: protyle.block.rootID,
+            boxDocEnabled: window.siyuan.config.fileTree.boxDocEnabled,
+        });
+        if (parentDocumentID) {
             /// #if MOBILE
-            openMobileFileById(protyle.app, ids[ids.length - 2], [Constants.CB_GET_FOCUS, Constants.CB_GET_SCROLL]);
+            openMobileFileById(protyle.app, parentDocumentID, [Constants.CB_GET_SCROLL]);
             /// #else
             openFileById({
                 app: protyle.app,
-                id: ids[ids.length - 2],
-                action: [Constants.CB_GET_FOCUS, Constants.CB_GET_SCROLL]
+                id: parentDocumentID,
+                action: isPhablet() ? [Constants.CB_GET_SCROLL] : [Constants.CB_GET_FOCUS, Constants.CB_GET_SCROLL]
             });
             /// #endif
         }
     } else {
-        zoomOut({protyle, id: protyle.block.parent2ID, focusId: id});
+        zoomOut({protyle, id: protyle.block.parent2ID, focusId: id, focusPosition, suppressFocus: isPhablet()});
     }
 };
 
@@ -939,12 +1090,21 @@ export const zoomOut = (options: {
     protyle: IProtyle,
     id: string,
     focusId?: string,
+    focusPosition?: { start: number, end: number },
     isPushBack?: boolean,
     callback?: () => void,
-    reload?: boolean
+    reload?: boolean,
+    suppressFocus?: boolean,
+    dataDocType?: string
 }) => {
-    if (options.protyle.options.backlinkData) {
+    if (options.protyle.lite || options.protyle.options.backlinkData) {
         return;
+    }
+    // 浏览跳转不唤起输入法；带定位目标的编辑恢复和主动重载仍可恢复光标。
+    const suppressFocus = options.suppressFocus ?? (isPhablet() && !options.focusId && !options.reload);
+    if (options.id !== options.protyle.block.rootID) {
+        options.protyle.breadcrumb?.element.parentElement.querySelector('[data-type="context"]')
+            ?.classList.remove("block__icon--active");
     }
     if (typeof options.isPushBack === "undefined") {
         options.isPushBack = true;
@@ -962,52 +1122,89 @@ export const zoomOut = (options: {
         }
     }
     const breadcrumbHLElement = options.protyle.breadcrumb?.element.querySelector(".protyle-breadcrumb__item--active");
-    if (!options.reload && breadcrumbHLElement && breadcrumbHLElement.getAttribute("data-node-id") === options.id) {
+    if (!options.reload && breadcrumbHLElement && breadcrumbHLElement.getAttribute("data-node-id") === options.id &&
+        (options.id !== options.protyle.block.rootID || !options.protyle.block.showAll)) {
         if (options.id === options.protyle.block.rootID) {
             return;
         }
         const focusElement = options.protyle.wysiwyg.element.querySelector(`[data-node-id="${options.focusId || options.id}"]`);
         if (focusElement) {
-            focusBlock(focusElement);
+            if (!suppressFocus) {
+                focusBlock(focusElement, undefined, true, true);
+            }
             focusElement.scrollIntoView();
             return;
         }
     }
     if (window.siyuan.mobile?.editor) {
         window.siyuan.storage[Constants.LOCAL_DOCINFO] = {
-            id: options.id,
+            id: isEncryptedBox(options.protyle.notebookId) ? "" : options.id,
         };
         setStorageVal(Constants.LOCAL_DOCINFO, window.siyuan.storage[Constants.LOCAL_DOCINFO]);
         if (options.isPushBack) {
             pushBack();
         }
     }
-    fetchPost("/api/filetree/getDoc", {
+    const getDocParam: FileTreeGetDocRequestInput = {
         id: options.id,
         size: options.id === options.protyle.block.rootID ? window.siyuan.config.editor.dynamicLoadBlocks : Constants.SIZE_GET_MAX,
-    }, async (getResponse) => {
-        if (options.isPushBack) {
-            onGet({
-                data: getResponse,
-                protyle: options.protyle,
-                action: options.id === options.protyle.block.rootID ? [Constants.CB_GET_FOCUS, Constants.CB_GET_HTML] : [Constants.CB_GET_ALL, Constants.CB_GET_FOCUS, Constants.CB_GET_HTML],
-                afterCB: options.callback,
-            });
-        } else {
-            onGet({
-                data: getResponse,
-                protyle: options.protyle,
-                action: options.id === options.protyle.block.rootID ? [Constants.CB_GET_FOCUS, Constants.CB_GET_HTML, Constants.CB_GET_UNUNDO] : [Constants.CB_GET_ALL, Constants.CB_GET_FOCUS, Constants.CB_GET_UNUNDO, Constants.CB_GET_HTML],
-                afterCB: options.callback,
-            });
+    };
+    if (isEncryptedBox(options.protyle.notebookId)) {
+        getDocParam.notebook = options.protyle.notebookId;
+    }
+    fetchPost("/api/filetree/getDoc", getDocParam, async (getResponse) => {
+        // 退出聚焦时先确定可见的折叠祖先，使滚动和延迟恢复光标使用同一目标。
+        if (options.focusId && options.id === options.protyle.block.rootID) {
+            const unfoldResponse = await fetchSyncPost("/api/block/getUnfoldedParentID", {id: options.focusId});
+            if (unfoldResponse.code === 0 && unfoldResponse.data.parentID &&
+                unfoldResponse.data.parentID !== options.focusId) {
+                options.focusId = unfoldResponse.data.parentID;
+                options.focusPosition = undefined;
+            }
         }
+        const action: TProtyleAction[] = [Constants.CB_GET_HTML];
+        if (!options.isPushBack) {
+            action.push(Constants.CB_GET_UNUNDO);
+        }
+        if (options.id !== options.protyle.block.rootID) {
+            action.push(Constants.CB_GET_ALL);
+        }
+        const focusAfterZoom = shouldFocusAfterZoom({
+            focusId: options.focusId,
+            id: options.id,
+            rootID: options.protyle.block.rootID,
+            isPushBack: options.isPushBack,
+        });
+        if (focusAfterZoom) {
+            action.push(Constants.CB_GET_FOCUS);
+        }
+        onGet({
+            data: getResponse,
+            protyle: options.protyle,
+            action,
+            scrollAttr: getZoomFocusScrollAttr(options.id, options.focusId, options.focusPosition),
+            scrollPosition: options.focusId ? "start" : undefined,
+            afterCB: () => {
+                /// #if MOBILE
+                if (window.siyuan.mobile?.editor?.protyle === options.protyle) {
+                    window.siyuan.mobile.docks.backlink?.update();
+                }
+                /// #endif
+                options.callback?.();
+            },
+            dataDocType: options.dataDocType,
+            focusAfterZoom,
+            suppressFocus,
+        });
         // https://github.com/siyuan-note/siyuan/issues/4874
         if (options.focusId) {
             let focusElement = options.protyle.wysiwyg.element.querySelector(`[data-node-id="${options.focusId}"]`);
             if (!focusElement) {
                 const unfoldResponse = await fetchSyncPost("/api/block/getUnfoldedParentID", {id: options.focusId});
-                options.focusId = unfoldResponse.data.parentID;
-                focusElement = options.protyle.wysiwyg.element.querySelector(`[data-node-id="${unfoldResponse.data.parentID}"]`);
+                if (unfoldResponse.code === 0) {
+                    options.focusId = unfoldResponse.data.parentID;
+                    focusElement = options.protyle.wysiwyg.element.querySelector(`[data-node-id="${unfoldResponse.data.parentID}"]`);
+                }
             }
             if (focusElement) {
                 // 退出聚焦后块在折叠中 https://github.com/siyuan-note/siyuan/issues/10746
@@ -1021,41 +1218,59 @@ export const zoomOut = (options: {
                 } else {
                     showElement = getFirstBlock(showElement);
                 }
-                focusBlock(showElement);
-                const resizeObserver = new ResizeObserver(() => {
-                    scrollCenter(options.protyle, focusElement, "start");
-                });
-                resizeObserver.observe(options.protyle.wysiwyg.element);
-                setTimeout(() => {
-                    resizeObserver.disconnect();
-                }, 1000 * 3);
+                if (suppressFocus) {
+                    scrollCenter(options.protyle, showElement, "start");
+                } else if (showElement === focusElement && options.focusPosition) {
+                    focusByOffset(showElement, options.focusPosition.start, options.focusPosition.end);
+                } else {
+                    focusBlock(showElement, undefined, true, true);
+                }
             } else if (!options.focusId) {
-                fetchPost("/api/filetree/getDoc", {
+                const getDocParam: FileTreeGetDocRequestInput = {
                     id: options.protyle.block.rootID,
                     size: window.siyuan.config.editor.dynamicLoadBlocks,
-                }, getFocusResponse => {
+                };
+                if (isEncryptedBox(options.protyle.notebookId)) {
+                    getDocParam.notebook = options.protyle.notebookId;
+                }
+                fetchPost("/api/filetree/getDoc", getDocParam, getFocusResponse => {
                     onGet({
                         data: getFocusResponse,
                         protyle: options.protyle,
                         action: options.isPushBack ? [Constants.CB_GET_FOCUS] : [Constants.CB_GET_FOCUS, Constants.CB_GET_UNUNDO],
+                        dataDocType: options.dataDocType,
+                        focusAfterZoom: true,
+                        suppressFocus,
                     });
                 });
                 return;
             } else if (options.id === options.protyle.block.rootID) { // 聚焦返回后，该块是动态加载的，但是没加载出来
-                fetchPost("/api/filetree/getDoc", {
+                const getDocParam: FileTreeGetDocRequestInput = {
                     id: options.focusId,
                     mode: 3,
                     size: window.siyuan.config.editor.dynamicLoadBlocks,
-                }, getFocusResponse => {
+                };
+                if (isEncryptedBox(options.protyle.notebookId)) {
+                    getDocParam.notebook = options.protyle.notebookId;
+                }
+                fetchPost("/api/filetree/getDoc", getDocParam, getFocusResponse => {
                     onGet({
                         data: getFocusResponse,
                         protyle: options.protyle,
                         action: options.isPushBack ? [Constants.CB_GET_FOCUS] : [Constants.CB_GET_FOCUS, Constants.CB_GET_UNUNDO],
+                        scrollAttr: {
+                            rootId: options.id,
+                            focusId: options.focusId
+                        },
+                        dataDocType: options.dataDocType,
+                        focusAfterZoom: true,
+                        suppressFocus,
                     });
                 });
                 return;
             }
-        } else if (options.id !== options.protyle.block.rootID) {
+        } else if (options.id !== options.protyle.block.rootID &&
+            !window.siyuan.config.editor.backlinkShowBottom) {
             options.protyle.wysiwyg.element.classList.add("protyle-wysiwyg--animate");
             setTimeout(() => {
                 options.protyle.wysiwyg.element.classList.remove("protyle-wysiwyg--animate");
@@ -1104,19 +1319,19 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
     <span class="fn__space"></span>
     <span data-action="copy" class="block__icon block__icon--show b3-tooltips b3-tooltips__e fn__flex-center" aria-label="${window.siyuan.languages.copy}">
         <svg><use xlink:href="#iconCopy"></use></svg>
-    </span>   
+    </span>
 </div><textarea spellcheck="false" style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" rows="1" class="b3-text-field">${src}</textarea><div class="fn__hr"></div><div class="fn__flex">
     <span class="fn__flex-center">${window.siyuan.languages.title}</span>
     <span class="fn__space"></span>
     <span data-action="copy" class="block__icon block__icon--show b3-tooltips b3-tooltips__e fn__flex-center" aria-label="${window.siyuan.languages.copy}">
         <svg><use xlink:href="#iconCopy"></use></svg>
-    </span>   
+    </span>
 </div><textarea style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" rows="1" class="b3-text-field"></textarea><div class="fn__hr"></div><div class="fn__flex">
     <span class="fn__flex-center">${window.siyuan.languages.tooltipText}</span>
     <span class="fn__space"></span>
     <span data-action="copy" class="block__icon block__icon--show b3-tooltips b3-tooltips__e fn__flex-center" aria-label="${window.siyuan.languages.copy}">
         <svg><use xlink:href="#iconCopy"></use></svg>
-    </span>   
+    </span>
 </div><textarea style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" rows="1" class="b3-text-field"></textarea>`,
             bind(element) {
                 element.style.maxWidth = "none";
@@ -1131,13 +1346,13 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
                             imgNetElement.remove();
                         }
                     } else if (window.siyuan.config.editor.displayNetImgMark && !imgNetElement) {
-                        assetElement.querySelector(".protyle-action__drag").insertAdjacentHTML("afterend", '<span class="img__net"><svg><use xlink:href="#iconLanguage"></use></svg></span>');
+                        assetElement.querySelector(".protyle-action__drag").insertAdjacentHTML("afterend", '<span class="img__net"><svg><use xlink:href="#iconGlobe"></use></svg></span>');
                     }
                 });
-                textElements[1].value = titleElement.innerText;
+                textElements[1].value = getImageTitle(imgElement);
                 textElements[1].addEventListener("input", (event) => {
                     const value = (event.target as HTMLInputElement).value;
-                    imgElement.setAttribute("title", value);
+                    setImageTitle(imgElement, value);
                     titleElement.innerText = value;
                     mathRender(titleElement);
                 });
@@ -1167,6 +1382,7 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
             // The file name encoding is abnormal after copying the image and pasting it https://github.com/siyuan-note/siyuan/issues/11246
             content = content.replace(/%20/g, " ");
             writeText(content);
+            showMessage(window.siyuan.languages.copied);
         }
     }).element);
     if (protyle.disabled) {
@@ -1179,15 +1395,6 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
             }
         }).element);
     }
-    window.siyuan.menus.menu.append(new MenuItem({
-        id: "copyAsPNG",
-        label: window.siyuan.languages.copyAsPNG,
-        accelerator: window.siyuan.config.keymap.editor.general.copyBlockRef.custom,
-        icon: "iconImage",
-        click() {
-            copyPNGByLink(imgElement.getAttribute("src"));
-        }
-    }).element);
     if (!protyle.disabled) {
         window.siyuan.menus.menu.append(new MenuItem({
             id: "cut",
@@ -1201,7 +1408,7 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
                 writeText(content);
                 (assetElement as HTMLElement).outerHTML = "<wbr>";
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                updateTransaction(protyle, nodeElement, html);
                 focusByWbr(protyle.wysiwyg.element, range);
             }
         }).element);
@@ -1213,7 +1420,7 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
             click: function () {
                 (assetElement as HTMLElement).outerHTML = "<wbr>";
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                updateTransaction(protyle, nodeElement, html);
                 focusByWbr(protyle.wysiwyg.element, range);
             }
         }).element);
@@ -1229,38 +1436,7 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
                 }
             }).element);
         }
-        window.siyuan.menus.menu.append(new MenuItem({
-            id: "ocr",
-            label: "OCR",
-            submenu: [{
-                id: "ocrResult",
-                iconHTML: "",
-                type: "readonly",
-                label: `<textarea spellcheck="false" data-type="ocr" style="margin: 4px 0" rows="1" class="b3-text-field fn__block" placeholder="${window.siyuan.languages.ocrResult}"></textarea>`,
-                bind(element) {
-                    element.style.maxWidth = "none";
-                    fetchPost("/api/asset/getImageOCRText", {
-                        path: imgElement.getAttribute("src")
-                    }, (response) => {
-                        const textarea = element.querySelector("textarea");
-                        textarea.value = response.data.text;
-                        textarea.dataset.ocrText = response.data.text;
-                    });
-                }
-            }, {
-                type: "separator"
-            }, {
-                id: "reOCR",
-                iconHTML: "",
-                label: window.siyuan.languages.reOCR,
-                click() {
-                    fetchPost("/api/asset/ocr", {
-                        path: imgElement.getAttribute("src"),
-                        force: true
-                    });
-                }
-            }],
-        }).element);
+        window.siyuan.menus.menu.append(new MenuItem(createImageOCRMenu(imgElement, protyle.notebookId)).element);
         window.siyuan.menus.menu.append(new MenuItem({
             id: "alignCenter",
             icon: "iconAlignCenter",
@@ -1282,6 +1458,7 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
         let rangeElement: HTMLInputElement;
         window.siyuan.menus.menu.append(new MenuItem({
             id: "width",
+            icon: "iconWidth",
             label: window.siyuan.languages.width,
             submenu: [{
                 id: "widthInput",
@@ -1303,7 +1480,7 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
                             return;
                         }
                         nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                        updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                        updateTransaction(protyle, nodeElement, html);
                         window.siyuan.menus.menu.remove();
                         focusBlock(nodeElement);
                     });
@@ -1332,7 +1509,7 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
                         });
                         rangeElement.addEventListener("change", () => {
                             nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                            updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                            updateTransaction(protyle, nodeElement, html);
                             window.siyuan.menus.menu.remove();
                             focusBlock(nodeElement);
                         });
@@ -1347,6 +1524,7 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
         let rangeHeightElement: HTMLInputElement;
         window.siyuan.menus.menu.append(new MenuItem({
             id: "height",
+            icon: "iconHeight",
             label: window.siyuan.languages.height,
             submenu: [{
                 id: "heightInput",
@@ -1364,11 +1542,8 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
                         imgElement.parentElement.style.width = "";
                     });
                     inputElement.addEventListener("blur", () => {
-                        if (inputElement.value === imgElement.style.height.replace("px", "")) {
-                            return;
-                        }
                         nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                        updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                        updateTransaction(protyle, nodeElement, html);
                         window.siyuan.menus.menu.remove();
                         focusBlock(nodeElement);
                     });
@@ -1397,7 +1572,7 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
                         });
                         rangeHeightElement.addEventListener("change", () => {
                             nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                            updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                            updateTransaction(protyle, nodeElement, html);
                             window.siyuan.menus.menu.remove();
                             focusBlock(nodeElement);
                         });
@@ -1417,11 +1592,28 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
     }
     const dataSrc = imgElement.getAttribute("data-src");
     if (dataSrc && dataSrc.startsWith("assets/")) {
-        window.siyuan.menus.menu.append(new MenuItem(exportAsset(dataSrc)).element);
+        getMediaAssetExportItems(dataSrc).forEach(item => window.siyuan.menus.menu.append(new MenuItem(item).element));
+        window.siyuan.menus.menu.append(new MenuItem(writeAssetToClipboard(dataSrc)).element);
     }
-    if (protyle?.app?.plugins) {
+    if (!protyle.disabled && canCreateFlashcardFromImage(imgElement)) {
+        window.siyuan.menus.menu.append(new MenuItem({
+            id: "flashcardImageOcclusion",
+            icon: "iconRiffCard",
+            label: window.siyuan.languages.flashcardImageOcclusion,
+            click: () => createFlashcardFromImage(imgElement),
+        }).element);
+    }
+    window.siyuan.menus.menu.append(new MenuItem({
+        id: "copyAsPNG",
+        label: window.siyuan.languages.copyAsPNG,
+        accelerator: window.siyuan.config.keymap.editor.general.copyBlockRef.custom,
+        icon: "iconImage",
+        click() {
+            copyPNGByLink(imgElement.getAttribute("src"));
+        }
+    }).element);
+    if (protyle) {
         emitOpenMenu({
-            plugins: protyle.app.plugins,
             type: "open-menu-image",
             detail: {
                 protyle,
@@ -1439,30 +1631,42 @@ export const imgMenu = (protyle: IProtyle, range: Range, assetElement: HTMLEleme
     window.siyuan.menus.menu.element.setAttribute("data-from", popoverElement ? popoverElement.dataset.level + "popover" : "app");
     if (!protyle.disabled) {
         const textElements = window.siyuan.menus.menu.element.querySelectorAll("textarea");
+        const initialValues = [textElements[0].value, textElements[1].value, textElements[2].value];
         if (textElements[0].value) {
             textElements[1].select();
         } else {
             textElements[0].select();
         }
         window.siyuan.menus.menu.removeCB = async () => {
+            if (initialValues.every((value, index) => value === textElements[index].value)) {
+                return;
+            }
             const newSrc = textElements[0].value;
             if (src !== newSrc && newSrc.startsWith("data:image/")) {
-                const base64Src = await base64ToURL([newSrc]);
-                imgElement.setAttribute("src", base64Src[0]);
-                imgElement.setAttribute("data-src", base64Src[0]);
-                assetElement.querySelector(".img__net")?.remove();
+                let base64Src: Array<string | undefined>;
+                try {
+                    base64Src = await base64ToURL([newSrc], protyle, {
+                        source: "programmatic",
+                        target: "editor",
+                    });
+                } catch (error) {
+                    if (showBase64ImageSizeLimit(error)) {
+                        return;
+                    }
+                    throw error;
+                }
+                if (base64Src[0]) {
+                    imgElement.setAttribute("src", base64Src[0]);
+                    imgElement.setAttribute("data-src", base64Src[0]);
+                    assetElement.querySelector(".img__net")?.remove();
+                }
             }
 
-            const ocrElement = window.siyuan.menus.menu.element.querySelector('[data-type="ocr"]') as HTMLTextAreaElement;
-            if (ocrElement && ocrElement.dataset.ocrText !== ocrElement.value) {
-                fetchPost("/api/asset/setImageOCRText", {
-                    path: imgElement.getAttribute("src"),
-                    text: ocrElement.value
-                });
-            }
             imgElement.setAttribute("alt", textElements[2].value.replace(/\n|\r\n|\r|\u2028|\u2029/g, ""));
+            renderImageDisplay(assetElement);
+            renderImageActions(assetElement);
             nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-            updateTransaction(protyle, id, nodeElement.outerHTML, html);
+            updateTransaction(protyle, nodeElement, html);
         };
     }
 };
@@ -1476,9 +1680,8 @@ export const linkMenu = (protyle: IProtyle, linkElement: HTMLElement, focusText 
     }
     hideTooltip();
     hideElements(["util", "toolbar", "hint"], protyle);
-    const id = nodeElement.getAttribute("data-node-id");
     let html = nodeElement.outerHTML;
-    const linkAddress = linkElement.getAttribute("data-href");
+    const linkAddress = linkElement.getAttribute("data-href") || "";
     let inputElements: NodeListOf<HTMLTextAreaElement>;
     if (!protyle.disabled) {
         window.siyuan.menus.menu.append(new MenuItem({
@@ -1490,20 +1693,20 @@ export const linkMenu = (protyle: IProtyle, linkElement: HTMLElement, focusText 
     <span class="fn__space"></span>
     <span data-action="copy" class="block__icon block__icon--show b3-tooltips b3-tooltips__e fn__flex-center" aria-label="${window.siyuan.languages.copy}">
         <svg><use xlink:href="#iconCopy"></use></svg>
-    </span>   
-</div><textarea spellcheck="false" rows="1" 
+    </span>
+</div><textarea spellcheck="false" rows="1"
 style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" class="b3-text-field"></textarea><div class="fn__hr"></div><div class="fn__flex">
     <span class="fn__flex-center">${window.siyuan.languages.anchor}</span>
     <span class="fn__space"></span>
     <span data-action="copy" class="block__icon block__icon--show b3-tooltips b3-tooltips__e fn__flex-center" aria-label="${window.siyuan.languages.copy}">
         <svg><use xlink:href="#iconCopy"></use></svg>
-    </span>   
+    </span>
 </div><textarea style="width: ${isMobile() ? "100%" : "360px"};margin: 4px 0;" rows="1" class="b3-text-field"></textarea><div class="fn__hr"></div><div class="fn__flex">
     <span class="fn__flex-center">${window.siyuan.languages.title}</span>
     <span class="fn__space"></span>
     <span data-action="copy" class="block__icon block__icon--show b3-tooltips b3-tooltips__e fn__flex-center" aria-label="${window.siyuan.languages.copy}">
         <svg><use xlink:href="#iconCopy"></use></svg>
-    </span>   
+    </span>
 </div><textarea style="width: ${isMobile() ? "100%" : "360px"};margin: 4px 0;" rows="1" class="b3-text-field"></textarea>`,
             bind(element) {
                 element.style.maxWidth = "none";
@@ -1530,16 +1733,16 @@ style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" class="b3-text-fiel
                     if (anchor.length > Constants.SIZE_LINK_TEXT_MAX) {
                         anchor = anchor.substring(0, Constants.SIZE_LINK_TEXT_MAX) + "...";
                     }
-                    linkElement.innerHTML = Lute.EscapeHTMLStr(anchor);
+                    linkElement.innerHTML = escapeHtmlTextAndAttr(anchor);
                 }
                 inputElements[1].value = anchor;
                 inputElements[1].addEventListener("compositionend", () => {
-                    linkElement.innerHTML = Lute.EscapeHTMLStr(inputElements[1].value.replace(/\n|\r\n|\r|\u2028|\u2029/g, "").trim() || "*");
+                    linkElement.innerHTML = escapeHtmlTextAndAttr(inputElements[1].value.replace(/\n|\r\n|\r|\u2028|\u2029/g, "").trim() || "*");
                 });
                 inputElements[1].addEventListener("input", (event: KeyboardEvent) => {
                     if (!event.isComposing) {
                         // https://github.com/siyuan-note/siyuan/issues/4511
-                        linkElement.innerHTML = Lute.EscapeHTMLStr(inputElements[1].value.replace(/\n|\r\n|\r|\u2028|\u2029/g, "").trim()) || "*";
+                        linkElement.innerHTML = escapeHtmlTextAndAttr(inputElements[1].value.replace(/\n|\r\n|\r|\u2028|\u2029/g, "").trim()) || "*";
                     }
                 });
                 inputElements[1].addEventListener("keydown", (event) => {
@@ -1631,7 +1834,7 @@ style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" class="b3-text-fiel
                 linkElement.insertAdjacentHTML("afterend", "<wbr>");
                 linkElement.remove();
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                updateTransaction(protyle, nodeElement, html);
                 focusByWbr(nodeElement, protyle.toolbar.range);
                 html = nodeElement.outerHTML;
             }
@@ -1646,24 +1849,44 @@ style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" class="b3-text-fiel
                 }
             }).element);
         }
-        if (linkAddress?.startsWith("siyuan://blocks/")) {
+        if (linkAddress && isLocalHTMLAssetPath(linkAddress)) {
+            window.siyuan.menus.menu.append(new MenuItem({
+                id: "embedHTMLFileBelow",
+                label: window.siyuan.languages.embedHTMLFileBelow,
+                icon: "iconHTML5",
+                click() {
+                    window.siyuan.menus.menu.remove();
+                    const range = document.createRange();
+                    range.selectNodeContents(linkElement);
+                    range.collapse(false);
+                    protyle.toolbar.range = range;
+                    insertHTML(genAssetHTML("", linkAddress, "", linkAddress, true),
+                        protyle, true, true, false, "after");
+                }
+            }).element);
+        }
+        if (getBlockLinkID(linkAddress)) {
             window.siyuan.menus.menu.append(new MenuItem({
                 id: "turnIntoRef",
                 label: `${window.siyuan.languages.turnInto} <b>${window.siyuan.languages.ref}</b>`,
-                icon: "iconRef",
+                icon: "iconTurnInto",
                 click() {
+                    const target = getBlockLinkID(inputElements[0].value);
+                    if (!target) {
+                        return;
+                    }
                     linkElement.setAttribute("data-subtype", "s");
                     const types = linkElement.getAttribute("data-type").split(" ");
                     types.push("block-ref");
                     types.splice(types.indexOf("a"), 1);
                     linkElement.setAttribute("data-type", types.join(" "));
-                    linkElement.setAttribute("data-id", inputElements[0].value.replace("siyuan://blocks/", ""));
+                    linkElement.setAttribute("data-id", target);
                     inputElements[0].value = "";
                     inputElements[2].value = "";
                     linkElement.removeAttribute("data-href");
                     linkElement.removeAttribute("data-title");
                     nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                    updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                    updateTransaction(protyle, nodeElement, html);
                     protyle.toolbar.range.selectNode(linkElement);
                     protyle.toolbar.range.collapse(false);
                     focusByRange(protyle.toolbar.range);
@@ -1674,13 +1897,13 @@ style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" class="b3-text-fiel
         window.siyuan.menus.menu.append(new MenuItem({
             id: "turnIntoText",
             label: `${window.siyuan.languages.turnInto} <b>${window.siyuan.languages.text}</b>`,
-            icon: "iconRefresh",
+            icon: "iconTurnInto",
             click() {
                 inputElements[0].value = "";
                 inputElements[2].value = "";
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
                 removeInlineType(linkElement, "a", protyle.toolbar.range);
-                updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                updateTransaction(protyle, nodeElement, html);
                 html = nodeElement.outerHTML;
             }
         }).element);
@@ -1690,13 +1913,13 @@ style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" class="b3-text-fiel
         window.siyuan.menus.menu.append(new MenuItem({id: "separator_2", type: "separator"}).element);
         openMenu(protyle.app, linkAddress, false, true);
         if (linkAddress?.startsWith("assets/")) {
-            window.siyuan.menus.menu.append(new MenuItem(exportAsset(linkAddress)).element);
+            getAssetExportItems(linkAddress).forEach(item => window.siyuan.menus.menu.append(new MenuItem(item).element));
+            window.siyuan.menus.menu.append(new MenuItem(writeAssetToClipboard(linkAddress)).element);
         }
     }
 
-    if (!protyle.disabled && protyle?.app?.plugins) {
+    if (!protyle.disabled) {
         emitOpenMenu({
-            plugins: protyle.app.plugins,
             type: "open-menu-link",
             detail: {
                 protyle,
@@ -1728,12 +1951,12 @@ style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" class="b3-text-fiel
     }
     window.siyuan.menus.menu.removeCB = () => {
         if (inputElements[2].value) {
-            linkElement.setAttribute("data-title", Lute.EscapeHTMLStr(inputElements[2].value.replace(/\n|\r\n|\r|\u2028|\u2029/g, "")));
+            linkElement.setAttribute("data-title", inputElements[2].value.replace(/\n|\r\n|\r|\u2028|\u2029/g, ""));
         } else {
             linkElement.removeAttribute("data-title");
         }
         if (linkElement.getAttribute("data-type").indexOf("a") > -1) {
-            linkElement.setAttribute("data-href", Lute.EscapeHTMLStr(inputElements[0].value.replace(/\n|\r\n|\r|\u2028|\u2029/g, "")));
+            linkElement.setAttribute("data-href", inputElements[0].value.replace(/\n|\r\n|\r|\u2028|\u2029/g, ""));
         } else {
             linkElement.removeAttribute("data-href");
         }
@@ -1751,62 +1974,92 @@ style="margin:4px 0;width: ${isMobile() ? "100%" : "360px"}" class="b3-text-fiel
         }
         if (html !== nodeElement.outerHTML) {
             nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-            updateTransaction(protyle, id, nodeElement.outerHTML, html);
+            updateTransaction(protyle, nodeElement, html);
         }
     };
 };
 
 export const tagMenu = (protyle: IProtyle, tagElement: HTMLElement) => {
     window.siyuan.menus.menu.remove();
-    window.siyuan.menus.menu.element.setAttribute("data-name", Constants.MENU_INLINE_TAG);
     const nodeElement = hasClosestBlock(tagElement);
     if (!nodeElement) {
         return;
     }
     hideElements(["util", "toolbar", "hint"], protyle);
-    const id = nodeElement.getAttribute("data-node-id");
-    let html = nodeElement.outerHTML;
+    let inputElement: HTMLInputElement;
+    const oldHTML = nodeElement.outerHTML;
+    window.siyuan.menus.menu.removeCB = () => {
+        // 菜单动作可能替换或删除标签，此时关闭菜单只清理状态。
+        if (!nodeElement.contains(tagElement)) {
+            return;
+        }
+        tagElement.textContent = Constants.WORD_JOINER + (inputElement.value || "");
+        if (!inputElement.value) {
+            removeSemanticInlineExternalBoundaries(tagElement);
+            tagElement.insertAdjacentHTML("afterend", "<wbr>");
+            tagElement.remove();
+            focusByWbr(nodeElement, protyle.toolbar.range);
+        } else {
+            normalizeSemanticInlineElement(tagElement);
+            protyle.toolbar.range.selectNodeContents(tagElement);
+            protyle.toolbar.range.collapse(false);
+            focusByRange(protyle.toolbar.range);
+        }
+        if (nodeElement.outerHTML !== oldHTML) {
+            nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
+            updateTransaction(protyle, nodeElement, oldHTML);
+        }
+    };
+    window.siyuan.menus.menu.element.setAttribute("data-name", Constants.MENU_INLINE_TAG);
     window.siyuan.menus.menu.append(new MenuItem({
         id: "tag",
         iconHTML: "",
         type: "readonly",
-        label: `<input class="b3-text-field fn__block" style="margin: 4px 0" placeholder="${window.siyuan.languages.tag}">`,
+        label: `<input ${Constants.ATTRIBUTE_MENU_KEYMAP}="true" class="b3-text-field fn__block" style="margin: 4px 0" placeholder="${window.siyuan.languages.tag}">
+<div class="fn__none b3-list fn__flex-1 b3-list--background protyle-hint" style="position: fixed"></div>`,
         bind(element) {
-            const inputElement = element.querySelector("input");
-            inputElement.value = tagElement.textContent.replace(Constants.ZWSP, "");
-            inputElement.addEventListener("change", () => {
-                updateTransaction(protyle, id, nodeElement.outerHTML, html);
-                html = nodeElement.outerHTML;
-            });
+            const listElement = element.querySelector(".b3-list") as HTMLElement;
+            inputElement = element.querySelector("input");
+            inputElement.value = getSemanticInlineVisibleText(tagElement);
             inputElement.addEventListener("compositionend", () => {
-                tagElement.innerHTML = Constants.ZWSP + Lute.EscapeHTMLStr(inputElement.value || "");
+                genTagList(listElement, inputElement.value.trim());
+                setPosition(listElement, inputElementRect.right + 8, inputElementRect[isMobile() ? "bottom" : "top"], inputElementRect.height);
             });
             inputElement.addEventListener("input", (event: KeyboardEvent) => {
                 if (!event.isComposing) {
-                    // https://github.com/siyuan-note/siyuan/issues/4511
-                    tagElement.innerHTML = Constants.ZWSP + Lute.EscapeHTMLStr(inputElement.value || "");
+                    listElement.classList.remove("fn__none");
+                    genTagList(listElement, inputElement.value.trim());
+                    setPosition(listElement, inputElementRect.right + 8, inputElementRect[isMobile() ? "bottom" : "top"], inputElementRect.height);
                 }
             });
             inputElement.addEventListener("keydown", (event) => {
-                if ((event.key === "Enter" || event.key === "Escape") && !event.isComposing) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    if (!inputElement.value) {
-                        const oldHTML = nodeElement.outerHTML;
-                        tagElement.insertAdjacentHTML("afterend", "<wbr>");
-                        tagElement.remove();
-                        nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                        updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
-                        focusByWbr(nodeElement, protyle.toolbar.range);
-                    } else {
-                        protyle.toolbar.range.selectNodeContents(tagElement);
-                        protyle.toolbar.range.collapse(false);
-                        focusByRange(protyle.toolbar.range);
-                    }
-                    window.siyuan.menus.menu.remove();
-                } else if (electronUndo(event)) {
+                if (event.isComposing) {
                     return;
                 }
+                if (!listElement.classList.contains("fn__none")) {
+                    upDownHint(listElement, event);
+                    if (event.key === "Enter" || event.key === "Escape") {
+                        listElement.classList.add("fn__none");
+                    }
+                    if (event.key === "Enter") {
+                        const currentElement = listElement.querySelector(".b3-list-item--focus") as HTMLElement;
+                        inputElement.value = currentElement.dataset.type === "new" ? currentElement.querySelector("mark").textContent.trim() : currentElement.textContent.trim();
+                    }
+                    event.stopPropagation();
+                    return;
+                }
+                if (event.key === "Escape") {
+                    window.siyuan.menus.menu.removeCB = null;
+                }
+            });
+            listElement.addEventListener("click", (event) => {
+                const target = event.target as HTMLElement;
+                const listItemElement = hasClosestByClassName(target, "b3-list-item");
+                if (!listItemElement) {
+                    return;
+                }
+                inputElement.value = listItemElement.dataset.type === "new" ? listItemElement.querySelector("mark").textContent.trim() : listItemElement.textContent.trim();
+                listElement.classList.add("fn__none");
             });
         }
     }).element);
@@ -1818,15 +2071,16 @@ export const tagMenu = (protyle: IProtyle, tagElement: HTMLElement) => {
         accelerator: window.siyuan.languages.click,
         icon: "iconSearch",
         click() {
+            const tagName = getSemanticInlineVisibleText(tagElement);
             /// #if !MOBILE
-            openGlobalSearch(protyle.app, `#${tagElement.textContent}#`, false, {method: 0});
+            openGlobalSearch(protyle.app, `#${tagName}#`, false, {method: 0});
             /// #else
             popSearch(protyle.app, {
                 hasReplace: false,
                 method: 0,
                 hPath: "",
                 idPath: [],
-                k: `#${tagElement.textContent}#`,
+                k: `#${tagName}#`,
                 r: "",
                 page: 1,
             });
@@ -1838,14 +2092,16 @@ export const tagMenu = (protyle: IProtyle, tagElement: HTMLElement) => {
         label: window.siyuan.languages.rename,
         icon: "iconEdit",
         click() {
-            renameTag(tagElement.textContent.replace(Constants.ZWSP, ""));
+            const tagName = getSemanticInlineVisibleText(tagElement);
+            window.siyuan.menus.menu.remove();
+            renameTag(tagName);
         }
     }).element);
     window.siyuan.menus.menu.append(new MenuItem({id: "separator_2", type: "separator"}).element);
     window.siyuan.menus.menu.append(new MenuItem({
         id: "turnIntoText",
         label: `${window.siyuan.languages.turnInto} <b>${window.siyuan.languages.text}</b>`,
-        icon: "iconRefresh",
+        icon: "iconTurnInto",
         click() {
             protyle.toolbar.range.setStart(tagElement.firstChild, 0);
             protyle.toolbar.range.setEnd(tagElement.lastChild, tagElement.lastChild.textContent.length);
@@ -1879,18 +2135,19 @@ export const tagMenu = (protyle: IProtyle, tagElement: HTMLElement) => {
         icon: "iconTrashcan",
         label: window.siyuan.languages.remove,
         click() {
-            const oldHTML = nodeElement.outerHTML;
+            const scrollTop = protyle.contentElement.scrollTop;
+            removeSemanticInlineExternalBoundaries(tagElement);
             tagElement.insertAdjacentHTML("afterend", "<wbr>");
             tagElement.remove();
             nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-            updateTransaction(protyle, id, nodeElement.outerHTML, oldHTML);
             focusByWbr(nodeElement, protyle.toolbar.range);
+            protyle.contentElement.scrollTop = scrollTop;
+            updateTransaction(protyle, nodeElement, oldHTML);
         }
     }).element);
 
-    if (protyle?.app?.plugins) {
+    if (protyle) {
         emitOpenMenu({
-            plugins: protyle.app.plugins,
             type: "open-menu-tag",
             detail: {
                 protyle,
@@ -1912,7 +2169,8 @@ export const tagMenu = (protyle: IProtyle, tagElement: HTMLElement) => {
     /// #endif
     const popoverElement = hasTopClosestByClassName(protyle.element, "block__popover", true);
     window.siyuan.menus.menu.element.setAttribute("data-from", popoverElement ? popoverElement.dataset.level + "popover" : "app");
-    window.siyuan.menus.menu.element.querySelector("input").select();
+    inputElement.select();
+    const inputElementRect = inputElement.getBoundingClientRect();
 };
 
 export const inlineMathMenu = (protyle: IProtyle, element: Element) => {
@@ -1922,7 +2180,6 @@ export const inlineMathMenu = (protyle: IProtyle, element: Element) => {
     if (!nodeElement) {
         return;
     }
-    const id = nodeElement.getAttribute("data-node-id");
     const html = nodeElement.outerHTML;
     window.siyuan.menus.menu.append(new MenuItem({
         id: "copy",
@@ -1955,7 +2212,7 @@ export const inlineMathMenu = (protyle: IProtyle, element: Element) => {
                 element.insertAdjacentHTML("afterend", "<wbr>");
                 element.remove();
                 nodeElement.setAttribute("updated", dayjs().format("YYYYMMDDHHmmss"));
-                updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                updateTransaction(protyle, nodeElement, html);
                 focusByWbr(nodeElement, protyle.toolbar.range);
             }
         }).element);
@@ -1978,7 +2235,7 @@ const genImageWidthMenu = (label: string, imgElement: HTMLElement, protyle: IPro
             img3115(imgElement.parentElement.parentElement);
             imgElement.parentElement.style.width = label === window.siyuan.languages.default ? "" : `calc(${label} - 8px)`;
             imgElement.style.height = "";
-            updateTransaction(protyle, id, nodeElement.outerHTML, html);
+            updateTransaction(protyle, nodeElement, html);
             focusBlock(nodeElement);
         }
     };
@@ -1994,14 +2251,16 @@ const genImageHeightMenu = (label: string, imgElement: HTMLElement, protyle: IPr
             imgElement.style.height = label === window.siyuan.languages.default ? "" : parseInt(label) + "vh";
             img3115(imgElement.parentElement.parentElement);
             imgElement.parentElement.style.width = "";
-            updateTransaction(protyle, id, nodeElement.outerHTML, html);
+            updateTransaction(protyle, nodeElement, html);
             focusBlock(nodeElement);
         }
     };
 };
 
 export const iframeMenu = (protyle: IProtyle, nodeElement: Element) => {
-    const id = nodeElement.getAttribute("data-node-id");
+    if (getHostCapabilities().remoteKernel) {
+        return [];
+    }
     const iframeElement = nodeElement.querySelector("iframe");
     let html = nodeElement.outerHTML;
     const subMenus: IMenu[] = [{
@@ -2044,7 +2303,7 @@ export const iframeMenu = (protyle: IProtyle, nodeElement: Element) => {
                         }
                     });
                     iframeElement.setAttribute("src", src);
-                    iframeElement.setAttribute("sandbox", "allow-top-navigation-by-user-activation allow-same-origin allow-forms allow-scripts allow-popups");
+                    iframeElement.setAttribute("sandbox", "allow-top-navigation-by-user-activation allow-same-origin allow-forms allow-scripts allow-popups allow-storage-access-by-user-activation");
                     if (!iframeElement.style.height) {
                         iframeElement.style.height = "360px";
                     }
@@ -2052,10 +2311,12 @@ export const iframeMenu = (protyle: IProtyle, nodeElement: Element) => {
                         iframeElement.style.width = "640px";
                     }
                 } else {
-                    iframeElement.setAttribute("src", value);
+                    const src = getHTMLAssetIFrameSrc(value);
+                    iframeElement.setAttribute("src", src);
+                    (event.target as HTMLTextAreaElement).value = src;
                 }
 
-                updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                updateTransaction(protyle, nodeElement, html);
                 html = nodeElement.outerHTML;
                 event.stopPropagation();
             });
@@ -2064,16 +2325,25 @@ export const iframeMenu = (protyle: IProtyle, nodeElement: Element) => {
     const iframeSrc = iframeElement.getAttribute("src");
     if (iframeSrc) {
         subMenus.push({
+            id: "separator_openBy",
             type: "separator"
         });
-        return subMenus.concat(openMenu(protyle.app, iframeSrc, true, false) as IMenu[]);
+        subMenus.push(...openMenu(protyle.app, iframeSrc, true, false) as IMenu[]);
+        const shareItem = getAssetShareItem(iframeSrc);
+        if (shareItem) {
+            subMenus.push(shareItem);
+        }
     }
     return subMenus;
 };
 
-export const videoMenu = (protyle: IProtyle, nodeElement: Element, type: string) => {
-    const id = nodeElement.getAttribute("data-node-id");
+export const videoMenu = (protyle: IProtyle, nodeElement: Element, type: string): IMenu[] => {
     const videoElement = nodeElement.querySelector(type === "NodeVideo" ? "video" : "audio");
+    const src = videoElement.getAttribute("src");
+    const getExportItems = type === "NodeVideo" ? getMediaAssetExportItems : getAssetExportItems;
+    if (protyle.disabled) {
+        return src?.startsWith("assets/") ? getExportItems(src) : [];
+    }
     let html = nodeElement.outerHTML;
     const subMenus: IMenu[] = [{
         id: "asset",
@@ -2084,15 +2354,28 @@ export const videoMenu = (protyle: IProtyle, nodeElement: Element, type: string)
             element.style.maxWidth = "none";
             element.querySelector("textarea").addEventListener("change", (event) => {
                 videoElement.setAttribute("src", (event.target as HTMLTextAreaElement).value.replace(/\n|\r\n|\r|\u2028|\u2029/g, "").trim());
-                updateTransaction(protyle, id, nodeElement.outerHTML, html);
+                updateTransaction(protyle, nodeElement, html);
                 html = nodeElement.outerHTML;
                 event.stopPropagation();
             });
         }
     }];
-    const src = videoElement.getAttribute("src");
+    if (type === "NodeVideo") {
+        subMenus.push({
+            id: "loop",
+            icon: "iconRefresh",
+            label: window.siyuan.languages.videoLoop,
+            checked: videoElement.hasAttribute("loop"),
+            click() {
+                videoElement.toggleAttribute("loop");
+                updateTransaction(protyle, nodeElement, html);
+                html = nodeElement.outerHTML;
+            }
+        });
+    }
     if (src && src.startsWith("assets/")) {
         subMenus.push({
+            id: "separator_rename",
             type: "separator"
         });
         subMenus.push({
@@ -2113,76 +2396,108 @@ export const videoMenu = (protyle: IProtyle, nodeElement: Element, type: string)
         });
     }
     if (src && src.startsWith("assets/")) {
-        subMenus.push(exportAsset(src));
+        subMenus.push(...getExportItems(src));
+        subMenus.push(writeAssetToClipboard(src));
     }
     return subMenus;
 };
 
-export const tableMenu = (protyle: IProtyle, nodeElement: Element, cellElement: HTMLTableCellElement, range: Range) => {
+export const tableMenu = (protyle: IProtyle, nodeElement: Element, cellElement: HTMLTableCellElement, range: Range,
+                          alignWholeTable = false) => {
     const otherMenus: IMenu[] = [];
     const colIndex = getColIndex(cellElement);
+    const tableElement = nodeElement.querySelector("table");
+    const fitWidth = nodeElement.getAttribute(Constants.CUSTOM_SY_TABLE_FIT_WIDTH) === "true";
     if (cellElement.rowSpan > 1 || cellElement.colSpan > 1) {
         otherMenus.push({
             id: "cancelMerged",
+            icon: "iconTableCellsSplit",
             label: window.siyuan.languages.cancelMerged,
             click: () => {
+                if (protyle.wysiwyg.tableControl) {
+                    protyle.wysiwyg.tableControl.splitCell(cellElement);
+                    return;
+                }
                 const oldHTML = nodeElement.outerHTML;
-                let rowSpan = cellElement.rowSpan;
-                let currentRowElement: Element = cellElement.parentElement;
-                const orgColSpan = cellElement.colSpan;
-                while (rowSpan > 0 && currentRowElement) {
-                    let currentCellElement = currentRowElement.children[colIndex] as HTMLTableCellElement;
-                    let colSpan = orgColSpan;
-                    while (colSpan > 0 && currentCellElement) {
-                        currentCellElement.classList.remove("fn__none");
-                        currentCellElement.colSpan = 1;
-                        currentCellElement.rowSpan = 1;
-                        currentCellElement = currentCellElement.nextElementSibling as HTMLTableCellElement;
-                        colSpan--;
-                    }
-                    currentRowElement = currentRowElement.nextElementSibling;
-                    rowSpan--;
-                }
-                cellElement.rowSpan = 1;
-                cellElement.colSpan = 1;
-                if (cellElement.tagName === "TH") {
-                    let prueTrElement: HTMLElement;
-                    Array.from(nodeElement.querySelectorAll("thead tr")).find((item: HTMLElement) => {
-                        prueTrElement = item;
-                        Array.from(item.children).forEach((cellElement: HTMLTableCellElement) => {
-                            if (cellElement.rowSpan !== 1 || cellElement.classList.contains("fn__none")) {
-                                prueTrElement = undefined;
-                            }
-                        });
-                        if (prueTrElement) {
-                            return true;
-                        }
-                    });
-                    if (prueTrElement) {
-                        const tbodyElement = nodeElement.querySelector("tbody");
-                        const theadElement = nodeElement.querySelector("thead");
-                        while (prueTrElement !== theadElement.lastElementChild) {
-                            tbodyElement.insertAdjacentElement("afterbegin", theadElement.lastElementChild);
-                        }
-                    }
-                }
+                splitTableCell(cellElement);
                 focusByRange(range);
-                updateTransaction(protyle, nodeElement.getAttribute("data-node-id"), nodeElement.outerHTML, oldHTML);
+                updateTransaction(protyle, nodeElement, oldHTML);
             }
         });
     }
-    const thMatchElement = nodeElement.querySelectorAll("col")[colIndex];
-    if (thMatchElement.style.width || thMatchElement.style.minWidth !== "60px") {
+    const columns = Array.from(tableElement.querySelectorAll<HTMLTableColElement>(":scope > colgroup > col"));
+    const thMatchElement = columns[colIndex];
+    if (thMatchElement) {
         otherMenus.push({
             id: "useDefaultWidth",
             label: window.siyuan.languages.useDefaultWidth,
+            disabled: fitWidth || isDefaultTableColumnWidth(thMatchElement.style.width, thMatchElement.style.minWidth),
             click: () => {
                 const html = nodeElement.outerHTML;
                 thMatchElement.style.width = "";
-                thMatchElement.style.minWidth = "60px";
-                updateTransaction(protyle, nodeElement.getAttribute("data-node-id"), nodeElement.outerHTML, html);
+                thMatchElement.style.minWidth = `${TABLE_DEFAULT_COLUMN_WIDTH}px`;
+                updateTransaction(protyle, nodeElement, html);
             }
         });
+    }
+    if (alignWholeTable) {
+        otherMenus.push({
+            id: "distributeAllColWidths",
+            icon: "iconScale",
+            label: window.siyuan.languages.distributeAllColWidths,
+            disabled: fitWidth || columns.length < 2,
+            click: () => {
+                const html = nodeElement.outerHTML;
+                const width = getDistributedTableColumnWidth(columns.map(column =>
+                    column.getBoundingClientRect().width || TABLE_DEFAULT_COLUMN_WIDTH));
+                columns.forEach(column => {
+                    column.style.width = `${width}px`;
+                    column.style.removeProperty("min-width");
+                });
+                updateTransaction(protyle, nodeElement, html);
+            }
+        });
+        otherMenus.push({
+            id: "useDefaultWidthForAllColumns",
+            label: window.siyuan.languages.useDefaultWidthForAllColumns,
+            disabled: fitWidth || columns.length === 0 || columns.every(column =>
+                isDefaultTableColumnWidth(column.style.width, column.style.minWidth)),
+            click: () => {
+                const html = nodeElement.outerHTML;
+                columns.forEach(column => {
+                    column.style.width = "";
+                    column.style.minWidth = `${TABLE_DEFAULT_COLUMN_WIDTH}px`;
+                });
+                updateTransaction(protyle, nodeElement, html);
+            }
+        });
+    }
+    otherMenus.push({
+        id: "tableFitWidth",
+        label: window.siyuan.languages.tableFitWidth,
+        checked: fitWidth,
+        click: () => {
+            const id = nodeElement.getAttribute("data-node-id");
+            if (!id || !nodeElement.isConnected || protyle.disabled) {
+                return;
+            }
+            const name = Constants.CUSTOM_SY_TABLE_FIT_WIDTH;
+            const prior = nodeElement.getAttribute(name) || "";
+            const next = prior === "true" ? "" : "true";
+            if (next) {
+                nodeElement.setAttribute(name, next);
+            } else {
+                nodeElement.removeAttribute(name);
+            }
+            transaction(protyle, [{action: "setAttrs", id, data: JSON.stringify({[name]: next})}],
+                [{action: "setAttrs", id, data: JSON.stringify({[name]: prior})}]);
+        }
+    });
+    if (!alignWholeTable) {
+        const height = createTableHeightMenu(protyle, [nodeElement]);
+        if (height) {
+            otherMenus.push({...height, id: "tableHeight"});
+        }
     }
     const isPinHead = nodeElement.getAttribute("custom-pinthead");
     otherMenus.push({
@@ -2196,51 +2511,109 @@ export const tableMenu = (protyle: IProtyle, nodeElement: Element, cellElement: 
             } else {
                 nodeElement.setAttribute("custom-pinthead", "true");
             }
-            updateTransaction(protyle, nodeElement.getAttribute("data-node-id"), nodeElement.outerHTML, html);
+            updateTransaction(protyle, nodeElement, html);
         }
     });
-    otherMenus.push({id: "separator_1", type: "separator"});
+    const pinColumn = nodeElement.getAttribute(Constants.CUSTOM_SY_TABLE_PIN_COLUMN) === "true";
     otherMenus.push({
+        id: pinColumn ? "unpinTableHeaderColumn" : "pinTableHeaderColumn",
+        icon: pinColumn ? "iconUnpin" : "iconPin",
+        label: pinColumn ? window.siyuan.languages.unpinTableHeaderColumn : window.siyuan.languages.pinTableHeaderColumn,
+        click: () => {
+            const html = nodeElement.outerHTML;
+            if (pinColumn) {
+                nodeElement.removeAttribute(Constants.CUSTOM_SY_TABLE_PIN_COLUMN);
+            } else {
+                nodeElement.setAttribute(Constants.CUSTOM_SY_TABLE_PIN_COLUMN, "true");
+            }
+            updateTransaction(protyle, nodeElement, html);
+        }
+    });
+    otherMenus.push({
+        id: "tableHeaderRow",
+        label: window.siyuan.languages.tableHeaderRow,
+        checked: isTableHeaderEnabled(nodeElement, "row"),
+        click: () => toggleTableHeader(protyle, nodeElement, "row")
+    });
+    otherMenus.push({
+        id: "tableHeaderColumn",
+        label: window.siyuan.languages.tableHeaderColumn,
+        checked: isTableHeaderEnabled(nodeElement, "column"),
+        click: () => toggleTableHeader(protyle, nodeElement, "column")
+    });
+    otherMenus.push({
+        id: "title",
+        icon: "iconHeadings",
+        label: window.siyuan.languages.title,
+        click: () => {
+            updateTableTitle(protyle, nodeElement);
+        }
+    });
+    if (alignWholeTable) {
+        otherMenus.push({
+            id: "transposeTable",
+            label: window.siyuan.languages.transposeTable,
+            click: () => {
+                transposeTable(protyle, nodeElement, range);
+            }
+        });
+    }
+    otherMenus.push({id: "separator_1", type: "separator"});
+    const horizontalCells = [cellElement];
+    const alignmentMenus: IMenu[] = [{
         id: "alignLeft",
         icon: "iconAlignLeft",
         accelerator: window.siyuan.config.keymap.editor.general.alignLeft.custom,
         label: window.siyuan.languages.alignLeft,
         click: () => {
-            setTableAlign(protyle, [cellElement], nodeElement, "left", range);
+            setTableAlign(protyle, horizontalCells, nodeElement, "left", range, alignWholeTable);
         }
-    });
-    otherMenus.push({
+    }, {
         id: "alignCenter",
         icon: "iconAlignCenter",
         label: window.siyuan.languages.alignCenter,
         accelerator: window.siyuan.config.keymap.editor.general.alignCenter.custom,
         click: () => {
-            setTableAlign(protyle, [cellElement], nodeElement, "center", range);
+            setTableAlign(protyle, horizontalCells, nodeElement, "center", range, alignWholeTable);
         }
-    });
-    otherMenus.push({
+    }, {
         id: "alignRight",
         icon: "iconAlignRight",
         label: window.siyuan.languages.alignRight,
         accelerator: window.siyuan.config.keymap.editor.general.alignRight.custom,
         click: () => {
-            setTableAlign(protyle, [cellElement], nodeElement, "right", range);
+            setTableAlign(protyle, horizontalCells, nodeElement, "right", range, alignWholeTable);
         }
-    });
-    otherMenus.push({
+    }, {
         id: "useDefaultAlign",
         icon: "",
         label: window.siyuan.languages.useDefaultAlign,
         click: () => {
-            setTableAlign(protyle, [cellElement], nodeElement, "", range);
+            setTableAlign(protyle, horizontalCells, nodeElement, "", range, alignWholeTable);
         }
-    });
+    }];
+    if (alignWholeTable) {
+        alignmentMenus.push({id: "separator_verticalAlign", type: "separator"});
+        const cells = Array.from(tableElement.querySelectorAll<HTMLTableCellElement>("th, td"));
+        alignmentMenus.push(...getTableCellVerticalAlignmentMenus(cells, (property, value) => {
+            setTableCellStyle(protyle, nodeElement as HTMLElement, cells, property, value);
+        }));
+        otherMenus.push({
+            id: "alignment",
+            icon: "iconAlignSettings",
+            label: window.siyuan.languages.alignment,
+            type: "submenu",
+            submenu: alignmentMenus,
+        });
+    } else {
+        otherMenus.push(...alignmentMenus);
+    }
     const menus: IMenu[] = [];
     menus.push(...otherMenus);
     menus.push({
+        id: "separator_insert",
         type: "separator"
     });
-    const tableElement = nodeElement.querySelector("table");
     const hasNone = cellElement.parentElement.querySelector(".fn__none");
     let hasColSpan = false;
     let hasRowSpan = false;
@@ -2313,23 +2686,63 @@ export const tableMenu = (protyle: IProtyle, nodeElement: Element, cellElement: 
         }
     });
     const insertMenus = [];
+    if (cellElement.parentElement.parentElement.tagName === "THEAD") {
+        insertMenus.push({
+            id: "insertTableHeaderRow",
+            icon: "iconBefore",
+            label: window.siyuan.languages.insertTableHeaderRow,
+            click: () => insertTableHeaderRow(protyle, range, cellElement, nodeElement),
+        });
+    }
     insertMenus.push({
         id: "insertRowAbove",
         icon: "iconBefore",
-        label: window.siyuan.languages.insertRowAbove,
+        label: `<div class="fn__flex" style="align-items: center;">${window.siyuan.languages.insertRowBefore.replace("${x}", `<span class="fn__space"></span><input type="number" step="1" min="1" value="1" placeholder="${window.siyuan.languages.enterKey}" class="b3-text-field b3-text-field--size"><span class="fn__space"></span>`)}
+</div>`,
         accelerator: window.siyuan.config.keymap.editor.table.insertRowAbove.custom,
-        click: () => {
-            insertRowAbove(protyle, range, cellElement, nodeElement);
+        bind(element: HTMLElement) {
+            const inputElement = element.querySelector("input");
+            element.addEventListener("click", () => {
+                if (document.activeElement === inputElement) {
+                    return;
+                }
+                insertRowAbove(protyle, range, cellElement, nodeElement, parseInt(element.querySelector("input").value));
+                window.siyuan.menus.menu.remove();
+            });
+            inputElement.addEventListener("keydown", (event: KeyboardEvent) => {
+                if (!event.isComposing && event.key === "Enter") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    insertRowAbove(protyle, range, cellElement, nodeElement, parseInt(element.querySelector("input").value));
+                    window.siyuan.menus.menu.remove();
+                }
+            });
         }
     });
     if (!nextHasNone || (nextHasNone && !nextHasRowSpan && nextHasColSpan)) {
         insertMenus.push({
             id: "insertRowBelow",
             icon: "iconAfter",
-            label: window.siyuan.languages.insertRowBelow,
+            label: `<div class="fn__flex" style="align-items: center;">${window.siyuan.languages.insertRowAfter.replace("${x}", `<span class="fn__space"></span><input type="number" step="1" min="1" value="1" placeholder="${window.siyuan.languages.enterKey}" class="b3-text-field b3-text-field--size"><span class="fn__space"></span>`)}
+</div>`,
             accelerator: window.siyuan.config.keymap.editor.table.insertRowBelow.custom,
-            click: () => {
-                insertRow(protyle, range, cellElement, nodeElement);
+            bind(element: HTMLElement) {
+                const inputElement = element.querySelector("input");
+                element.addEventListener("click", () => {
+                    if (document.activeElement === inputElement) {
+                        return;
+                    }
+                    insertRow(protyle, range, cellElement, nodeElement, parseInt(element.querySelector("input").value));
+                    window.siyuan.menus.menu.remove();
+                });
+                inputElement.addEventListener("keydown", (event: KeyboardEvent) => {
+                    if (!event.isComposing && event.key === "Enter") {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        insertRow(protyle, range, cellElement, nodeElement, parseInt(element.querySelector("input").value));
+                        window.siyuan.menus.menu.remove();
+                    }
+                });
             }
         });
     }
@@ -2337,10 +2750,26 @@ export const tableMenu = (protyle: IProtyle, nodeElement: Element, cellElement: 
         insertMenus.push({
             id: "insertColumnLeft",
             icon: "iconInsertLeft",
-            label: window.siyuan.languages.insertColumnLeft,
+            label: `<div class="fn__flex" style="align-items: center;">${window.siyuan.languages.insertColumnLeft1.replace("${x}", `<span class="fn__space"></span><input type="number" step="1" min="1" value="1" placeholder="${window.siyuan.languages.enterKey}" class="b3-text-field b3-text-field--size"><span class="fn__space"></span>`)}
+</div>`,
             accelerator: window.siyuan.config.keymap.editor.table.insertColumnLeft.custom,
-            click: () => {
-                insertColumn(protyle, nodeElement, cellElement, "beforebegin", range);
+            bind(element: HTMLElement) {
+                const inputElement = element.querySelector("input");
+                element.addEventListener("click", () => {
+                    if (document.activeElement === inputElement) {
+                        return;
+                    }
+                    insertColumn(protyle, nodeElement, cellElement, "beforebegin", range, parseInt(element.querySelector("input").value));
+                    window.siyuan.menus.menu.remove();
+                });
+                inputElement.addEventListener("keydown", (event: KeyboardEvent) => {
+                    if (!event.isComposing && event.key === "Enter") {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        insertColumn(protyle, nodeElement, cellElement, "beforebegin", range, parseInt(element.querySelector("input").value));
+                        window.siyuan.menus.menu.remove();
+                    }
+                });
             }
         });
     }
@@ -2348,10 +2777,26 @@ export const tableMenu = (protyle: IProtyle, nodeElement: Element, cellElement: 
         insertMenus.push({
             id: "insertColumnRight",
             icon: "iconInsertRight",
-            label: window.siyuan.languages.insertColumnRight,
+            label: `<div class="fn__flex" style="align-items: center;">${window.siyuan.languages.insertColumnRight1.replace("${x}", `<span class="fn__space"></span><input type="number" step="1" min="1" value="1" placeholder="${window.siyuan.languages.enterKey}" class="b3-text-field b3-text-field--size"><span class="fn__space"></span>`)}
+</div>`,
             accelerator: window.siyuan.config.keymap.editor.table.insertColumnRight.custom,
-            click: () => {
-                insertColumn(protyle, nodeElement, cellElement, "afterend", range);
+            bind(element: HTMLElement) {
+                const inputElement = element.querySelector("input");
+                element.addEventListener("click", () => {
+                    if (document.activeElement === inputElement) {
+                        return;
+                    }
+                    insertColumn(protyle, nodeElement, cellElement, "afterend", range, parseInt(element.querySelector("input").value));
+                    window.siyuan.menus.menu.remove();
+                });
+                inputElement.addEventListener("keydown", (event: KeyboardEvent) => {
+                    if (!event.isComposing && event.key === "Enter") {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        insertColumn(protyle, nodeElement, cellElement, "afterend", range, parseInt(element.querySelector("input").value));
+                        window.siyuan.menus.menu.remove();
+                    }
+                });
             }
         });
     }
@@ -2417,36 +2862,29 @@ export const tableMenu = (protyle: IProtyle, nodeElement: Element, cellElement: 
         });
     }
     menus.push(...other2Menus);
-    if ((cellElement.parentElement.parentElement.tagName !== "THEAD" &&
-        ((!hasNone && !hasRowSpan) || (hasNone && !hasRowSpan && hasColSpan))) || colIsPure) {
-        menus.push({
-            type: "separator"
-        });
-    }
+    menus.push({
+        id: "separator_delete",
+        type: "separator"
+    });
     const removeMenus = [];
-    if (cellElement.parentElement.parentElement.tagName !== "THEAD" &&
-        ((!hasNone && !hasRowSpan) || (hasNone && !hasRowSpan && hasColSpan))) {
-        removeMenus.push({
-            id: "deleteRow",
-            icon: "iconDeleteRow",
-            label: window.siyuan.languages["delete-row"],
-            accelerator: window.siyuan.config.keymap.editor.table["delete-row"].custom,
-            click: () => {
-                deleteRow(protyle, range, cellElement, nodeElement);
-            }
-        });
-    }
-    if (colIsPure) {
-        removeMenus.push({
-            id: "deleteColumn",
-            icon: "iconDeleteColumn",
-            label: window.siyuan.languages["delete-column"],
-            accelerator: window.siyuan.config.keymap.editor.table["delete-column"].custom,
-            click: () => {
-                deleteColumn(protyle, range, nodeElement, cellElement);
-            }
-        });
-    }
+    removeMenus.push({
+        id: "deleteRow",
+        icon: "iconDeleteRow",
+        label: window.siyuan.languages["delete-row"],
+        accelerator: window.siyuan.config.keymap.editor.table["delete-row"].custom,
+        click: () => {
+            deleteRow(protyle, range, cellElement, nodeElement);
+        }
+    });
+    removeMenus.push({
+        id: "deleteColumn",
+        icon: "iconDeleteColumn",
+        label: window.siyuan.languages["delete-column"],
+        accelerator: window.siyuan.config.keymap.editor.table["delete-column"].custom,
+        click: () => {
+            deleteColumn(protyle, range, nodeElement, cellElement);
+        }
+    });
     menus.push(...removeMenus);
     return {menus, removeMenus, insertMenus, otherMenus, other2Menus};
 };
@@ -2457,7 +2895,22 @@ export const setFoldById = (data: {
 }, protyle: IProtyle) => {
     Array.from(protyle.wysiwyg.element.querySelectorAll(`[data-node-id="${data.id}"]`)).find((item: Element) => {
         if (!isInEmbedBlock(item)) {
-            const operations = setFold(protyle, item, true, false, true, true);
+            const operations = setFold(protyle, item, true, false, true);
+            if (hasViewFoldContext(protyle)) {
+                const occurrenceID = getViewFoldOccurrenceID(protyle, item);
+                void setViewFoldTransient(protyle, item, false, undefined, true).then(() => {
+                    const focusElement = Array.from(protyle.wysiwyg.element.querySelectorAll(
+                        `[data-node-id="${data.currentNodeID}"]`
+                    )).find(element => getViewFoldOccurrenceID(protyle, element) === occurrenceID);
+                    if (focusElement) {
+                        focusBlock(focusElement);
+                    }
+                }).catch(error => console.error(error));
+                return true;
+            }
+            if (operations.doOperations.length === 0) {
+                return true;
+            }
             operations.doOperations[0].context = {
                 focusId: data.currentNodeID,
             };
@@ -2466,89 +2919,4 @@ export const setFoldById = (data: {
         }
     });
 };
-
-export const setFold = (protyle: IProtyle, nodeElement: Element, isOpen?: boolean,
-                        isRemove?: boolean, addLoading = true, getOperations = false) => {
-    if (nodeElement.getAttribute("data-type") === "NodeListItem" && nodeElement.childElementCount < 4 &&
-        // 该情况需要强制展开 https://github.com/siyuan-note/siyuan/issues/12327
-        !isOpen) {
-        // 没有子列表或多个块的列表项不进行折叠
-        return {fold: -1};
-    }
-    if (nodeElement.getAttribute("data-type") === "NodeThematicBreak") {
-        return {fold: -1};
-    }
-    const hasFold = nodeElement.getAttribute("fold") === "1";
-    if (hasFold) {
-        if (typeof isOpen === "boolean" && !isOpen) {
-            return {fold: -1};
-        }
-        nodeElement.removeAttribute("fold");
-        // https://github.com/siyuan-note/siyuan/issues/4411
-        nodeElement.querySelectorAll(".protyle-linenumber__rows").forEach((item: HTMLElement) => {
-            lineNumberRender(item.parentElement);
-        });
-    } else {
-        if (typeof isOpen === "boolean" && isOpen) {
-            return {fold: -1};
-        }
-        nodeElement.setAttribute("fold", "1");
-        // 光标在子列表中，再次 focus 段尾的时候不会变 https://ld246.com/article/1647099132461
-        if (getSelection().rangeCount > 0) {
-            const range = getSelection().getRangeAt(0);
-            const blockElement = hasClosestBlock(range.startContainer);
-            if (blockElement && blockElement.getBoundingClientRect().width === 0) {
-                // https://github.com/siyuan-note/siyuan/issues/5833
-                focusBlock(nodeElement, undefined, false);
-            }
-        }
-        clearSelect(["img", "av"], nodeElement);
-        scrollCenter(protyle, nodeElement);
-    }
-    const id = nodeElement.getAttribute("data-node-id");
-    const doOperations: IOperation[] = [];
-    const undoOperations: IOperation[] = [];
-    if (nodeElement.getAttribute("data-type") === "NodeHeading") {
-        if (hasFold) {
-            if (addLoading) {
-                nodeElement.insertAdjacentHTML("beforeend", '<div spin="1" style="text-align: center"><img width="24px" height="24px" src="/stage/loading-pure.svg"></div>');
-            }
-            doOperations.push({
-                action: "unfoldHeading",
-                id,
-                data: isRemove ? "remove" : undefined,
-            });
-            undoOperations.push({
-                action: "foldHeading",
-                id
-            });
-        } else {
-            doOperations.push({
-                action: "foldHeading",
-                id
-            });
-            undoOperations.push({
-                action: "unfoldHeading",
-                id
-            });
-            removeFoldHeading(nodeElement);
-        }
-    } else {
-        doOperations.push({
-            action: "setAttrs",
-            id,
-            data: JSON.stringify({fold: hasFold ? "" : "1"})
-        });
-        undoOperations.push({
-            action: "setAttrs",
-            id,
-            data: JSON.stringify({fold: hasFold ? "1" : ""})
-        });
-    }
-    if (!getOperations) {
-        transaction(protyle, doOperations, undoOperations);
-    }
-    // 折叠后，防止滚动条滚动后调用 get 请求 https://github.com/siyuan-note/siyuan/issues/2248
-    preventScroll(protyle);
-    return {fold: !hasFold ? 1 : 0, undoOperations, doOperations};
-};
+import {getTableCellRichContext, prepareTableCellMenuItems} from "../protyle/util/tableCellRichContext";

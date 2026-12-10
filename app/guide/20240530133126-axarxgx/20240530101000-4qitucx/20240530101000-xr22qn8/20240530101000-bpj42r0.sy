@@ -7,7 +7,7 @@
 		"id": "20240530101000-bpj42r0",
 		"title": "テーマ",
 		"type": "doc",
-		"updated": "20240530101000"
+		"updated": "20261128154408"
 	},
 	"Children": [
 		{
@@ -17,7 +17,7 @@
 			"Properties": {
 				"ID": "20240530101000-xm2cpmo",
 				"id": "20240530101000-51zq99v",
-				"updated": "20240530101000"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -32,12 +32,12 @@
 			"Properties": {
 				"ID": "20240530101000-avi2g75",
 				"id": "20240530101000-vayts14",
-				"updated": "20240530101000"
+				"updated": "20261128154110"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "テーマをカスタマイズするには以下の 2 つの方法があります:"
+					"Data": "外観を変えるには、まずテーマパックをインストールして選択します。スタイルを少し調整する場合は CSS スニペットを使います。JS スニペットはアプリの動作を変えるため、無効化と復元についての説明も確認してください。"
 				}
 			]
 		},
@@ -48,9 +48,39 @@
 			"Properties": {
 				"ID": "20240530101000-2h7ryur",
 				"id": "20240530101000-h8x7nw4",
-				"updated": "20240530101000"
+				"updated": "20261128154408"
 			},
 			"Children": [
+				{
+					"ID": "20240530101000-5smkcju",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"ID": "20240530101000-oktfnzy",
+						"id": "20240530101000-5smkcju",
+						"updated": "20261128154408"
+					},
+					"Children": [
+						{
+							"ID": "20240530101000-dkjn83n",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"ID": "20240530101000-rzmftj0",
+								"id": "20240530101000-dkjn83n",
+								"updated": "20240530101000"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "テーマパック"
+								}
+							]
+						}
+					]
+				},
 				{
 					"ID": "20240530101000-n9fv2ir",
 					"Type": "NodeListItem",
@@ -80,290 +110,6 @@
 							]
 						}
 					]
-				},
-				{
-					"ID": "20240530101000-5smkcju",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"ID": "20240530101000-oktfnzy",
-						"id": "20240530101000-5smkcju",
-						"updated": "20240530101000"
-					},
-					"Children": [
-						{
-							"ID": "20240530101000-dkjn83n",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"ID": "20240530101000-rzmftj0",
-								"id": "20240530101000-dkjn83n",
-								"updated": "20240530101000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "テーマパック"
-								}
-							]
-						}
-					]
-				}
-			]
-		},
-		{
-			"ID": "20240530101000-jscq707",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"ID": "20240530101000-qlk99nz",
-				"id": "20240530101000-jscq707",
-				"updated": "20240530101000"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "コードスニペット"
-				}
-			]
-		},
-		{
-			"ID": "20240530101000-xcqie6f",
-			"Type": "NodeList",
-			"ListData": {
-				"Typ": 1
-			},
-			"Properties": {
-				"ID": "20240530101000-9cg5rtu",
-				"id": "20240530101000-xcqie6f",
-				"updated": "20240530101000"
-			},
-			"Children": [
-				{
-					"ID": "20240530101000-4wzco4a",
-					"Type": "NodeListItem",
-					"ListData": {
-						"Typ": 1,
-						"Delimiter": 46,
-						"Marker": "MS4=",
-						"Num": 1
-					},
-					"Properties": {
-						"ID": "20240530101000-x46eb8o",
-						"id": "20240530101000-4wzco4a",
-						"updated": "20240530101000"
-					},
-					"Children": [
-						{
-							"ID": "20240530101000-m6yns9u",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"ID": "20240530101000-llezsqn",
-								"id": "20240530101000-m6yns9u",
-								"updated": "20240530101000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "設定"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "スタイル"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ を開き、"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "コードスニペットの設定"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ をクリックして CSS タブを選択します"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20240530101000-8fjf4cb",
-					"Type": "NodeListItem",
-					"ListData": {
-						"Typ": 1,
-						"Delimiter": 46,
-						"Marker": "Mi4=",
-						"Num": 2
-					},
-					"Properties": {
-						"ID": "20240530101000-36fmhrc",
-						"id": "20240530101000-8fjf4cb",
-						"updated": "20240530101000"
-					},
-					"Children": [
-						{
-							"ID": "20240530101000-orpozhw",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"ID": "20240530101000-y6bvbz9",
-								"id": "20240530101000-orpozhw",
-								"updated": "20240530101000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "スニペットのタイトルを入力します"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20240530101000-bjxyn1f",
-					"Type": "NodeListItem",
-					"ListData": {
-						"Typ": 1,
-						"Delimiter": 46,
-						"Marker": "My4=",
-						"Num": 3
-					},
-					"Properties": {
-						"ID": "20240530101000-cqdhydw",
-						"id": "20240530101000-bjxyn1f",
-						"updated": "20240530101000"
-					},
-					"Children": [
-						{
-							"ID": "20240530101000-lqv9vdg",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"ID": "20240530101000-rc511aa",
-								"id": "20240530101000-lqv9vdg",
-								"updated": "20240530101000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "テーマと "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "theme.css"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ の変数を参照し、以下の形式で記述したコードをコードスニペットに入力します"
-								}
-							]
-						},
-						{
-							"ID": "20240530101000-tdmmpe4",
-							"Type": "NodeCodeBlock",
-							"IsFencedCodeBlock": true,
-							"Properties": {
-								"ID": "20240530101000-xhmwnww",
-								"id": "20240530101000-tdmmpe4",
-								"updated": "20240530101000"
-							},
-							"Children": [
-								{
-									"Type": "NodeCodeBlockFenceOpenMarker",
-									"Data": "```"
-								},
-								{
-									"Type": "NodeCodeBlockFenceInfoMarker",
-									"CodeBlockInfo": "Y3Nz"
-								},
-								{
-									"Type": "NodeCodeBlockCode",
-									"Data": "html[data-light-theme=\"daylight\"][data-theme-mode=\"light\"] {\n    --b3-theme-primary: red;\n}\n\nhtml[data-light-theme=\"daylight\"][data-theme-mode=\"dark\"] {\n    --b3-theme-primary: blue;\n}\n"
-								},
-								{
-									"Type": "NodeCodeBlockFenceCloseMarker",
-									"Data": "```"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20240530101000-ti1p2s6",
-					"Type": "NodeListItem",
-					"ListData": {
-						"Typ": 1,
-						"Delimiter": 46,
-						"Marker": "NC4=",
-						"Num": 4
-					},
-					"Properties": {
-						"ID": "20240530101000-xt43zy6",
-						"id": "20240530101000-ti1p2s6",
-						"updated": "20240530101000"
-					},
-					"Children": [
-						{
-							"ID": "20240530101000-9ujjfze",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"ID": "20240530101000-8r094ba",
-								"id": "20240530101000-9ujjfze",
-								"updated": "20240530101000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "コードスニペットを有効にします"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20240530101000-m3elc2w",
-					"Type": "NodeListItem",
-					"ListData": {
-						"Typ": 1,
-						"Delimiter": 46,
-						"Marker": "NS4=",
-						"Num": 5
-					},
-					"Properties": {
-						"ID": "20240530101000-adhdn1e",
-						"id": "20240530101000-m3elc2w",
-						"updated": "20240530101000"
-					},
-					"Children": [
-						{
-							"ID": "20240530101000-n6kyto7",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"ID": "20240530101000-nh5qh66",
-								"id": "20240530101000-n6kyto7",
-								"updated": "20240530101000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "確認ボタンをクリックします"
-								}
-							]
-						}
-					]
 				}
 			]
 		},
@@ -374,7 +120,7 @@
 			"Properties": {
 				"ID": "20240530101000-75geurh",
 				"id": "20240530101000-e1rqa5t",
-				"updated": "20240530101000"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -389,7 +135,7 @@
 			"Properties": {
 				"ID": "20240530101000-1c2bszz",
 				"id": "20240530101000-pn8rlmc",
-				"updated": "20240530101000"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -405,7 +151,7 @@
 			"Properties": {
 				"ID": "20240530101000-pj2qt5j",
 				"id": "20240530101000-foh7a5f",
-				"updated": "20240530101000"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -427,7 +173,7 @@
 			"Properties": {
 				"ID": "20240530101000-4lh6wae",
 				"id": "20240530101000-c64pear",
-				"updated": "20240530101000"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -444,7 +190,7 @@
 					"Properties": {
 						"ID": "20240530101000-oc2opvc",
 						"id": "20240530101000-awu4146",
-						"updated": "20240530101000"
+						"updated": "20261016202856"
 					},
 					"Children": [
 						{
@@ -453,13 +199,9 @@
 							"Properties": {
 								"ID": "20240530101000-26noejm",
 								"id": "20240530101000-41iytpk",
-								"updated": "20240530101000"
+								"updated": "20261016202856"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
@@ -467,7 +209,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -476,7 +218,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -485,7 +227,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ から、コミュニティの開発者が作成したテーマを閲覧できます"
+									"Data": " から、コミュニティの開発者が作成したテーマを閲覧できます"
 								}
 							]
 						}
@@ -528,13 +270,54 @@
 			]
 		},
 		{
+			"ID": "20261128154110-kgw7de9",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-kgw7de9",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "インストール後、 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "設定"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "スタイル"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "テーマ"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " でテーマを選び、画面の色やスタイルを確認します。手動インストールや開発の手順は必要な場合だけ参照してください。"
+				}
+			]
+		},
+		{
 			"ID": "20240530101000-ei4f29x",
 			"Type": "NodeHeading",
-			"HeadingLevel": 2,
+			"HeadingLevel": 3,
 			"Properties": {
 				"ID": "20240530101000-1gm1l6d",
 				"id": "20240530101000-ei4f29x",
-				"updated": "20240530101000"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -558,7 +341,7 @@
 			"Properties": {
 				"ID": "20240530101000-p5bs87t",
 				"id": "20240530101000-yenj3fj",
-				"updated": "20240530101000"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -613,7 +396,7 @@
 					"Properties": {
 						"ID": "20240530101000-ybolo9o",
 						"id": "20240530101000-2fp34g8",
-						"updated": "20240530101000"
+						"updated": "20261024163013"
 					},
 					"Children": [
 						{
@@ -622,12 +405,12 @@
 							"Properties": {
 								"ID": "20240530101000-7lu4j3i",
 								"id": "20240530101000-n82uhqw",
-								"updated": "20240530101000"
+								"updated": "20261024163013"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "​"
+									"Data": ""
 								},
 								{
 									"Type": "NodeTextMark",
@@ -636,7 +419,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -645,7 +428,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -654,7 +437,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -663,7 +446,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ を選択します"
+									"Data": " を選択します"
 								}
 							]
 						}
@@ -721,7 +504,7 @@
 					"Properties": {
 						"ID": "20240530101000-p0arthv",
 						"id": "20240530101000-s7kf4bl",
-						"updated": "20240530101000"
+						"updated": "20261024163013"
 					},
 					"Children": [
 						{
@@ -730,7 +513,7 @@
 							"Properties": {
 								"ID": "20240530101000-rkjqmwo",
 								"id": "20240530101000-96amlnm",
-								"updated": "20240530101000"
+								"updated": "20261024163013"
 							},
 							"Children": [
 								{
@@ -744,7 +527,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -753,7 +536,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -762,7 +545,676 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ からインストールしたテーマを選択します"
+									"Data": " からインストールしたテーマを選択します"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"ID": "20261128154110-gg0kaqr",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128154110-gg0kaqr",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "参考：マーケットプレイスの絞り込みと並べ替え"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261107023948-l706i82",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261107023948-l706i82",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "オンラインのプラグイン、テーマ、アイコン、テンプレート、ウィジェット一覧では、検索欄の左にあるフィルターアイコンをクリックしてメニューを開き、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "新しいアプリバージョンが必要なパッケージを非表示"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " と "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "プラットフォームに非対応のパッケージを非表示"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を個別に、または同時に有効にできます。どちらも初期状態では無効で、選択はパッケージの種類ごとに保存されます。ダウンロード済み一覧と更新一覧には影響しません。"
+				}
+			]
+		},
+		{
+			"ID": "20261107023948-5adgukx",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261107023948-5adgukx",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "公開日時 (新しい順)"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " または "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "公開日時 (古い順)"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を選ぶと、マーケットプレイスに記録された初回掲載日時で並べ替えられます。日時が欠けているか無効なパッケージは末尾に表示されます。"
+				}
+			]
+		},
+		{
+			"ID": "20240530101000-jscq707",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"ID": "20240530101000-qlk99nz",
+				"id": "20240530101000-jscq707",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "コードスニペット"
+				}
+			]
+		},
+		{
+			"ID": "20260614110343-mwu2dgv",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20260614110343-mwu2dgv",
+				"updated": "20260614110343"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "コードスニペットはCSSとJSの2種類をサポートしています："
+				}
+			]
+		},
+		{
+			"ID": "20260614110343-i8a5eds",
+			"Type": "NodeList",
+			"ListData": {},
+			"Properties": {
+				"id": "20260614110343-i8a5eds",
+				"updated": "20260614110343"
+			},
+			"Children": [
+				{
+					"ID": "20260614110343-fyuiu5e",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614110343-fyuiu5e",
+						"updated": "20260614110343"
+					},
+					"Children": [
+						{
+							"ID": "20260614110343-bbavust",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614110343-bbavust",
+								"updated": "20260614110343"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "strong",
+									"TextMarkTextContent": "CSSスニペット"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "：テーマスタイルを上書きするために使用します。例えば、色変数の変更、レイアウト間隔の調整など。テーマおよびtheme.cssのCSS変数を参照して作成します"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260614110343-hv3lym2",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614110343-hv3lym2",
+						"updated": "20260614110343"
+					},
+					"Children": [
+						{
+							"ID": "20260614110343-7r9p0mu",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614110343-7r9p0mu",
+								"updated": "20260614110343"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "strong",
+									"TextMarkTextContent": "JSスニペット"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "：アプリの動作を拡張または変更するために使用します。コードはアプリ起動時に実行されます。例えば、ショートカットのカスタマイズ、UI要素の変更、機能の追加など"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"ID": "20261024162311-zujc9ex",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261024162311-zujc9ex",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "CSS スニペットを無効にするとスタイルが取り除かれます。JS スニペットが実行済みの操作は、無効にしても自動では元に戻りません。実行中の効果を解除するには、無効にして画面を再読み込みしてください。"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " スニペットが書き込んだデータは、別途復元する必要があります。"
+				}
+			]
+		},
+		{
+			"ID": "20261024162311-jtlcdws",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261024162311-jtlcdws",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "CSS スニペットの作成"
+				}
+			],
+			"HeadingLevel": 3
+		},
+		{
+			"ID": "20240530101000-xcqie6f",
+			"Type": "NodeList",
+			"ListData": {
+				"Typ": 1
+			},
+			"Properties": {
+				"id": "20240530101000-xcqie6f",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"ID": "20240530101000-4wzco4a",
+					"Type": "NodeListItem",
+					"ListData": {
+						"Typ": 1,
+						"Delimiter": 46,
+						"Marker": "MS4=",
+						"Num": 1
+					},
+					"Properties": {
+						"id": "20240530101000-4wzco4a",
+						"updated": "20261016202856"
+					},
+					"Children": [
+						{
+							"ID": "20240530101000-m6yns9u",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20240530101000-m6yns9u",
+								"updated": "20261016202856"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": ""
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "設定"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "スタイル"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "コードスニペット"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "設定"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " を開き、CSS タブを選択します"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20240530101000-8fjf4cb",
+					"Type": "NodeListItem",
+					"ListData": {
+						"Typ": 1,
+						"Delimiter": 46,
+						"Marker": "Mi4=",
+						"Num": 2
+					},
+					"Properties": {
+						"id": "20240530101000-8fjf4cb",
+						"updated": "20240530101000"
+					},
+					"Children": [
+						{
+							"ID": "20240530101000-orpozhw",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20240530101000-orpozhw",
+								"updated": "20240530101000"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "スニペットのタイトルを入力します"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20240530101000-bjxyn1f",
+					"Type": "NodeListItem",
+					"ListData": {
+						"Typ": 1,
+						"Delimiter": 46,
+						"Marker": "My4=",
+						"Num": 3
+					},
+					"Properties": {
+						"id": "20240530101000-bjxyn1f",
+						"updated": "20261024160716"
+					},
+					"Children": [
+						{
+							"ID": "20240530101000-lqv9vdg",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20240530101000-lqv9vdg",
+								"updated": "20240530101000"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "テーマと "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "theme.css"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "​ の変数を参照し、以下の形式で記述したコードをコードスニペットに入力します"
+								}
+							]
+						},
+						{
+							"ID": "20240530101000-tdmmpe4",
+							"Type": "NodeCodeBlock",
+							"IsFencedCodeBlock": true,
+							"Properties": {
+								"id": "20240530101000-tdmmpe4",
+								"updated": "20261024160716"
+							},
+							"Children": [
+								{
+									"Type": "NodeCodeBlockFenceOpenMarker",
+									"Data": "```"
+								},
+								{
+									"Type": "NodeCodeBlockFenceInfoMarker",
+									"CodeBlockInfo": "Y3Nz"
+								},
+								{
+									"Type": "NodeCodeBlockCode",
+									"Data": "html[data-light-theme=\"daylight\"][data-theme-mode=\"light\"] {\n    --b3-theme-primary: red;\n}\n\nhtml[data-dark-theme=\"midnight\"][data-theme-mode=\"dark\"] {\n    --b3-theme-primary: blue;\n}\n"
+								},
+								{
+									"Type": "NodeCodeBlockFenceCloseMarker",
+									"Data": "```"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20240530101000-ti1p2s6",
+					"Type": "NodeListItem",
+					"ListData": {
+						"Typ": 1,
+						"Delimiter": 46,
+						"Marker": "NC4=",
+						"Num": 4
+					},
+					"Properties": {
+						"id": "20240530101000-ti1p2s6",
+						"updated": "20240530101000"
+					},
+					"Children": [
+						{
+							"ID": "20240530101000-9ujjfze",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20240530101000-9ujjfze",
+								"updated": "20240530101000"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "コードスニペットを有効にします"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20240530101000-m3elc2w",
+					"Type": "NodeListItem",
+					"ListData": {
+						"Typ": 1,
+						"Delimiter": 46,
+						"Marker": "NS4=",
+						"Num": 5
+					},
+					"Properties": {
+						"id": "20240530101000-m3elc2w",
+						"updated": "20240530101000"
+					},
+					"Children": [
+						{
+							"ID": "20240530101000-n6kyto7",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20240530101000-n6kyto7",
+								"updated": "20240530101000"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "確認ボタンをクリックします"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"ID": "20261024162311-ebyrbt6",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261024162311-ebyrbt6",
+				"updated": "20261128154408"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "種類と管理"
+				}
+			],
+			"HeadingLevel": 3
+		},
+		{
+			"ID": "20261103081326-e5d1163",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261103081326-e5d1163",
+				"updated": "20261103081326"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "モバイルで変更済みのコードスニペットを閉じると、保存の確認が表示されます。確認すると変更を保存し、キャンセルすると変更を破棄してエディターを閉じます。確認画面で戻る操作、下方向へのスワイプ、または画面の外側のタップを行うと、確認だけが閉じ、下書きを保持して編集を続けられます。保存に失敗した場合も、下書きを保持して再試行できます。"
+				}
+			]
+		},
+		{
+			"ID": "20260614110343-8aisjsu",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20260614110343-8aisjsu",
+				"updated": "20260614110343"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "スニペット管理："
+				}
+			]
+		},
+		{
+			"ID": "20260614110343-lw1ds54",
+			"Type": "NodeList",
+			"ListData": {},
+			"Properties": {
+				"id": "20260614110343-lw1ds54",
+				"updated": "20260614110343"
+			},
+			"Children": [
+				{
+					"ID": "20260614110343-7y7pdjp",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614110343-7y7pdjp",
+						"updated": "20260614110343"
+					},
+					"Children": [
+						{
+							"ID": "20260614110343-w70lyzh",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614110343-w70lyzh",
+								"updated": "20260614110343"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "strong",
+									"TextMarkTextContent": "新規スニペット"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "：対応するタブでプラスボタンをクリックして新規スニペットを追加"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260614110343-9ffxu3j",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614110343-9ffxu3j",
+						"updated": "20260614110343"
+					},
+					"Children": [
+						{
+							"ID": "20260614110343-1nmk4kg",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614110343-1nmk4kg",
+								"updated": "20260614110343"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "strong",
+									"TextMarkTextContent": "編集/削除"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "：スニペットパネルで内容を直接編集またはスニペット全体を削除"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260614110343-1k00pyg",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614110343-1k00pyg",
+						"updated": "20260614110343"
+					},
+					"Children": [
+						{
+							"ID": "20260614110343-hebgx23",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614110343-hebgx23",
+								"updated": "20260614110343"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "strong",
+									"TextMarkTextContent": "個別トグル"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "：各スニペットは個別に有効/無効を切り替え可能"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260614110343-lu5y5x9",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614110343-lu5y5x9",
+						"updated": "20260614110343"
+					},
+					"Children": [
+						{
+							"ID": "20260614110343-d8kgwt1",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614110343-d8kgwt1",
+								"updated": "20260614110343"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "strong",
+									"TextMarkTextContent": "グローバルトグル"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "：タブの上部にCSSとJSのグローバルトグルがあり、オフにするとそのタイプのすべてのスニペットが無効になります"
+								}
+							]
+						}
+					]
+				},
+				{
+					"ID": "20260614110343-p8dxftu",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260614110343-p8dxftu",
+						"updated": "20260614110343"
+					},
+					"Children": [
+						{
+							"ID": "20260614110343-3vycuuq",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260614110343-3vycuuq",
+								"updated": "20260614110343"
+							},
+							"Children": [
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "strong",
+									"TextMarkTextContent": "検索"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "：スニペット名や内容で検索可能"
 								}
 							]
 						}
@@ -777,12 +1229,12 @@
 			"Properties": {
 				"ID": "20240530101000-m92cdqb",
 				"id": "20240530101000-dik7qz7",
-				"updated": "20240530101000"
+				"updated": "20261128154110"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "開発"
+					"Data": "開発者向け参考：テーマの制作"
 				}
 			]
 		},
@@ -793,7 +1245,7 @@
 			"Properties": {
 				"ID": "20240530101000-6pz8s9i",
 				"id": "20240530101000-9nkaihq",
-				"updated": "20240530101000"
+				"updated": "20261024163013"
 			},
 			"Children": [
 				{
@@ -816,7 +1268,7 @@
 			"Properties": {
 				"ID": "20240530101000-w4ueh95",
 				"id": "20240530101000-bo6l8c1",
-				"updated": "20240530101000"
+				"updated": "20261024163013"
 			},
 			"Children": [
 				{
@@ -879,7 +1331,7 @@
 					"Properties": {
 						"ID": "20240530101000-90dqhxu",
 						"id": "20240530101000-wqqdogy",
-						"updated": "20240530101000"
+						"updated": "20261024163013"
 					},
 					"Children": [
 						{
@@ -888,12 +1340,12 @@
 							"Properties": {
 								"ID": "20240530101000-xnvfvs5",
 								"id": "20240530101000-tru6zje",
-								"updated": "20240530101000"
+								"updated": "20261024163013"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "​"
+									"Data": ""
 								},
 								{
 									"Type": "NodeTextMark",
@@ -902,7 +1354,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -911,7 +1363,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -920,7 +1372,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -929,7 +1381,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ を選択します"
+									"Data": " を選択します"
 								}
 							]
 						}
@@ -1024,7 +1476,7 @@
 					"Properties": {
 						"ID": "20240530101000-9qze5c3",
 						"id": "20240530101000-rokr1na",
-						"updated": "20240530101000"
+						"updated": "20260810230450"
 					},
 					"Children": [
 						{
@@ -1033,21 +1485,39 @@
 							"Properties": {
 								"ID": "20240530101000-j9mw5mf",
 								"id": "20240530101000-0rok9l0",
-								"updated": "20240530101000"
+								"updated": "20260810230450"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "​"
+									"Data": "デベロッパーツールを使用してスタイルを特定・調整します。デベロッパーツールを開き、要素選択ツールを有効にして変更する UI 要素をクリックし、"
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "code",
-									"TextMarkTextContent": "theme.css"
+									"TextMarkTextContent": "Elements"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ ファイルを開いてコーディングします"
+									"Data": " パネルで対応する "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "HTML"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " を確認してから、"
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "Styles"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " パネルでスタイルを調整します。調整内容を theme.css に反映して保存します"
 								}
 							]
 						}
@@ -1069,7 +1539,7 @@
 					"Properties": {
 						"ID": "20240530101000-6b7a4gm",
 						"id": "20240530101000-dnbmqqq",
-						"updated": "20240530101000"
+						"updated": "20261024163013"
 					},
 					"Children": [
 						{
@@ -1078,7 +1548,7 @@
 							"Properties": {
 								"ID": "20240530101000-8x9fb4p",
 								"id": "20240530101000-88pwd3m",
-								"updated": "20240530101000"
+								"updated": "20261024163013"
 							},
 							"Children": [
 								{
@@ -1092,7 +1562,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -1101,7 +1571,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -1110,7 +1580,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ からインストールしたテーマを選択します"
+									"Data": " からインストールしたテーマを選択します"
 								}
 							]
 						}
@@ -1125,7 +1595,7 @@
 			"Properties": {
 				"ID": "20240530101000-qiqvdvm",
 				"id": "20240530101000-8qf0tmt",
-				"updated": "20240530101000"
+				"updated": "20261016202856"
 			},
 			"Children": [
 				{
@@ -1141,7 +1611,7 @@
 			"Properties": {
 				"ID": "20240530101000-qopm0a9",
 				"id": "20240530101000-yvr3cee",
-				"updated": "20240530101000"
+				"updated": "20261016202856"
 			},
 			"Children": [
 				{
@@ -1190,7 +1660,7 @@
 					"Properties": {
 						"ID": "20240530101000-2a6ikrn",
 						"id": "20240530101000-lfl6x7c",
-						"updated": "20240530101000"
+						"updated": "20261016202856"
 					},
 					"Children": [
 						{
@@ -1199,21 +1669,12 @@
 							"Properties": {
 								"ID": "20240530101000-drsmu3g",
 								"id": "20240530101000-0ciov1o",
-								"updated": "20240530101000"
+								"updated": "20261016202856"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": ":root{...}"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ 内のカラースキームを変更します。⚠️デフォルトで設定されている変数は削除しないでください"
+									"Data": "カスタムテーマは組み込みテーマの変数を継承します。必要な変数だけを上書きし、SiYuan の更新時には変数の名前変更や削除を確認してください"
 								}
 							]
 						}
@@ -1259,6 +1720,52 @@
 					]
 				},
 				{
+					"ID": "20260810212846-miipgg4",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20260810212846-miipgg4",
+						"updated": "20260810215424"
+					},
+					"Children": [
+						{
+							"ID": "20260810212846-86xeeqj",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20260810212846-86xeeqj",
+								"updated": "20260810215424"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": "デベロッパーツールの "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "Network"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " タブを開き、"
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "code",
+									"TextMarkTextContent": "Disable cache"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " を有効にします"
+								}
+							]
+						}
+					]
+				},
+				{
 					"ID": "20240530101000-66su770",
 					"Type": "NodeListItem",
 					"ListData": {
@@ -1268,7 +1775,7 @@
 					"Properties": {
 						"ID": "20240530101000-cgxqpe3",
 						"id": "20240530101000-66su770",
-						"updated": "20240530101000"
+						"updated": "20260810215424"
 					},
 					"Children": [
 						{
@@ -1277,72 +1784,48 @@
 							"Properties": {
 								"ID": "20240530101000-pyzfcam",
 								"id": "20240530101000-xil54hs",
-								"updated": "20240530101000"
+								"updated": "20260810215424"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Chrome の開発者ツールで "
+									"Data": "現在のテーマの theme.css を変更すると、通常はテーマが自動的に更新されます。テーマのディレクトリがシンボリックリンクや Windows のジャンクションの場合も同様です。自動更新されない場合は、"
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Network"
+									"TextMarkTextContent": "設定"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ タブの "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Disable cache"
+									"TextMarkTextContent": "アプリ"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ にチェックを入れ "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
-									"TextMarkType": "code",
-									"TextMarkTextContent": "window.location.reload()"
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "メンテナンス"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ を実行して最終的な結果を確認します\n​"
+									"Data": " - "
 								},
 								{
-									"Type": "NodeImage",
-									"Data": "span",
-									"Children": [
-										{
-											"Type": "NodeBang"
-										},
-										{
-											"Type": "NodeOpenBracket"
-										},
-										{
-											"Type": "NodeLinkText",
-											"Data": "custom-theme2.png"
-										},
-										{
-											"Type": "NodeCloseBracket"
-										},
-										{
-											"Type": "NodeOpenParen"
-										},
-										{
-											"Type": "NodeLinkDest",
-											"Data": "assets/custom-theme2-20210512172321-1qkspzd.png"
-										},
-										{
-											"Type": "NodeCloseParen"
-										}
-									]
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "UI を更新"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​"
+									"Data": " を使用してください"
 								}
 							]
 						}
@@ -1357,7 +1840,7 @@
 			"Properties": {
 				"ID": "20240530101000-hg6ub7x",
 				"id": "20240530101000-n914h99",
-				"updated": "20240530101000"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -1372,13 +1855,13 @@
 			"Properties": {
 				"ID": "20240530101000-nab9u3u",
 				"id": "20240530101000-v3uk4ec",
-				"updated": "20240530101000"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "a",
-					"TextMarkAHref": "https://b3log.org/siyuan/en/community.html",
+					"TextMarkAHref": "https://github.com/siyuan-note/bazaar",
 					"TextMarkTextContent": "コミュニティマーケットプレイスのリポジトリ"
 				},
 				{

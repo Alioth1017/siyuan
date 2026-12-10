@@ -6,7 +6,7 @@
 		"id": "20200924100110-vcg96wy",
 		"title": "Icon",
 		"type": "doc",
-		"updated": "20230821210709"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20230418095541-fpmceu9",
-				"updated": "20230418095541"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -29,12 +29,23 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20230418095541-d6duesn",
-				"updated": "20230418095541"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Icon packs can be downloaded from the community marketplace or installed manually."
+					"Data": "An icon pack changes the symbols used in toolbars, panels, and menus. To change the colors or styling of the interface, see "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20200924095938-a9p5450",
+					"TextMarkBlockRefSubtype": "d",
+					"TextMarkTextContent": "Theme"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "."
 				}
 			]
 		},
@@ -44,7 +55,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20230418095541-bsc11b6",
-				"updated": "20230418095545"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -59,7 +70,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20230418095541-k9npqv9",
-				"updated": "20230418095622"
+				"updated": "20261016202856"
 			},
 			"Children": [
 				{
@@ -71,7 +82,7 @@
 					},
 					"Properties": {
 						"id": "20230418095541-l3xbikd",
-						"updated": "20230418095622"
+						"updated": "20261016202856"
 					},
 					"Children": [
 						{
@@ -79,12 +90,12 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20230418095541-uia79kk",
-								"updated": "20230418095622"
+								"updated": "20261016202856"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Browse icons contributed by community developers online in "
+									"Data": "Browse icons contributed by community developers in "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -93,16 +104,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Appearance"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -111,16 +113,16 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "Icons"
+									"TextMarkTextContent": "Icon"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​"
+									"Data": ""
 								}
 							]
 						}
@@ -157,12 +159,53 @@
 			]
 		},
 		{
+			"ID": "20261128154110-npu31ve",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-npu31ve",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "After installation, choose the pack in "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Settings"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Appearance"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Icon"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " and check that the toolbar icons have changed. Installation and selection are enough to use a pack; the creation steps below are developer reference."
+				}
+			]
+		},
+		{
 			"ID": "20210104091404-emngxx4",
 			"Type": "NodeHeading",
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20210104091404-emngxx4",
-				"updated": "20230418095635"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -184,7 +227,8 @@
 				"Num": 1
 			},
 			"Properties": {
-				"id": "20210104091404-5mpe4db"
+				"id": "20210104091404-5mpe4db",
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -325,19 +369,21 @@
 						"Num": 4
 					},
 					"Properties": {
-						"id": "20210104091404-gcbhyp5"
+						"id": "20210104091404-gcbhyp5",
+						"updated": "20260809232000"
 					},
 					"Children": [
 						{
 							"ID": "20210302223515-lg2ramr",
 							"Type": "NodeParagraph",
 							"Properties": {
-								"id": "20210302223515-lg2ramr"
+								"id": "20210302223515-lg2ramr",
+								"updated": "20260809232000"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Restart, select the installed icon in "
+									"Data": "After restarting, select the installed icon in "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -373,16 +419,13 @@
 			"Type": "NodeHeading",
 			"HeadingLevel": 2,
 			"Properties": {
-				"id": "20210104091404-c14ff87"
+				"id": "20210104091404-c14ff87",
+				"updated": "20261128154110"
 			},
 			"Children": [
 				{
-					"Type": "NodeHeadingC8hMarker",
-					"Data": "## "
-				},
-				{
 					"Type": "NodeText",
-					"Data": "Development"
+					"Data": "Developer reference: create an icon pack"
 				}
 			]
 		},
@@ -391,7 +434,8 @@
 			"Type": "NodeHeading",
 			"HeadingLevel": 3,
 			"Properties": {
-				"id": "20210104091404-5ele7ot"
+				"id": "20210104091404-5ele7ot",
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -417,7 +461,7 @@
 			},
 			"Properties": {
 				"id": "20210104091404-07yula4",
-				"updated": "20230821210709"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -531,7 +575,7 @@
 					},
 					"Properties": {
 						"id": "20210104091404-wdwknqi",
-						"updated": "20230821210709"
+						"updated": "20260804235500"
 					},
 					"Children": [
 						{
@@ -539,7 +583,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20210104091404-0errb7b",
-								"updated": "20230821210709"
+								"updated": "20260804235500"
 							},
 							"Children": [
 								{
@@ -580,7 +624,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​, for specific examples, please refer to github repo: siyuan-note/icon-sample"
+									"Data": "​, for specific examples, please refer to GitHub repo: siyuan-note/icon-sample"
 								}
 							]
 						}
@@ -641,19 +685,21 @@
 						"Num": 5
 					},
 					"Properties": {
-						"id": "20210104091404-ivd5l04"
+						"id": "20210104091404-ivd5l04",
+						"updated": "20260809232000"
 					},
 					"Children": [
 						{
 							"ID": "20210104091404-9c6o5ow",
 							"Type": "NodeParagraph",
 							"Properties": {
-								"id": "20210104091404-9c6o5ow"
+								"id": "20210104091404-9c6o5ow",
+								"updated": "20260809232000"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Restart, select the installed icon in "
+									"Data": "After restarting, select the installed icon in "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -1257,7 +1303,7 @@
 												{
 													"Type": "NodeTextMark",
 													"TextMarkType": "code",
-													"TextMarkTextContent": "material"
+													"TextMarkTextContent": "litheness"
 												},
 												{
 													"Type": "NodeText",
@@ -1302,7 +1348,7 @@
 												{
 													"ID": "20220307092214-dt7s086",
 													"Type": "NodeCodeBlockCode",
-													"Data": "\u003cscript src=\"material/icon.js\"\u003e\u003c/script\u003e\n",
+													"Data": "\u003cscript src=\"litheness/icon.js\"\u003e\u003c/script\u003e\n",
 													"Properties": {
 														"id": "20220307092214-dt7s086"
 													}
@@ -1417,7 +1463,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20210601103837-057w6ot",
-				"updated": "20230418085722"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -1431,7 +1477,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20221114173333-rfx8ewj",
-				"updated": "20230820184044"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -1441,7 +1487,7 @@
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "a",
-					"TextMarkAHref": "https://b3log.org/siyuan/en/community.html",
+					"TextMarkAHref": "https://github.com/siyuan-note/bazaar",
 					"TextMarkTextContent": "Community marketplace repo"
 				},
 				{

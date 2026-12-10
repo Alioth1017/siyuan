@@ -1,18 +1,6 @@
-// SiYuan - Refactor your thinking
+// SiYuan - https://github.com/siyuan-note/siyuan
 // Copyright (c) 2020-present, b3log.org
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU Affero General Public License for more details.
-//
-// You should have received a copy of the GNU Affero General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package util
 
@@ -20,6 +8,7 @@ import (
 	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/sha256"
 	"encoding/hex"
 
 	"github.com/siyuan-note/logging"
@@ -66,6 +55,9 @@ func AESDecrypt(cryptStr string) []byte {
 	if err != nil {
 		return nil
 	}
+	if len(crypt) == 0 || len(crypt)%block.BlockSize() != 0 {
+		return nil
+	}
 	cbc := cipher.NewCBCDecrypter(block, []byte("RandomInitVector"))
 	decrypted := make([]byte, len(crypt))
 	cbc.CryptBlocks(decrypted, crypt)
@@ -73,6 +65,18 @@ func AESDecrypt(cryptStr string) []byte {
 }
 
 func pkcs5Trimming(encrypt []byte) []byte {
-	padding := encrypt[len(encrypt)-1]
-	return encrypt[:len(encrypt)-int(padding)]
+	if len(encrypt) == 0 {
+		return nil
+	}
+	padding := int(encrypt[len(encrypt)-1])
+	if padding == 0 || padding > aes.BlockSize || padding > len(encrypt) || !bytes.Equal(encrypt[len(encrypt)-padding:], bytes.Repeat([]byte{byte(padding)}, padding)) {
+		return nil
+	}
+	return encrypt[:len(encrypt)-padding]
+}
+
+func SHA256Hash(data []byte) string {
+	hash := sha256.New()
+	hash.Write(data)
+	return hex.EncodeToString(hash.Sum(nil))
 }

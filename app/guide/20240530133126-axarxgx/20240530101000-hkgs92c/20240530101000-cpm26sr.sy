@@ -7,9 +7,85 @@
 		"id": "20240530101000-cpm26sr",
 		"title": "データ可用性の保証",
 		"type": "doc",
-		"updated": "20240530101000"
+		"updated": "20261201155052"
 	},
 	"Children": [
+		{
+			"ID": "20261128142011-iu8ufqj",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128142011-iu8ufqj",
+				"updated": "20261128142011"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "保護・復元したい内容を選ぶ"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128142011-8m4vpa3",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128142011-8m4vpa3",
+				"updated": "20261128142011"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "一つのドキュメントを誤って変更した場合は、まずファイル履歴を確認します。より広い範囲のデータ状態を戻す場合は、スナップショットの対象範囲を確認してください。自動保存、履歴、スナップショットにはそれぞれ役割があり、端末外に保管する独立したバックアップの代わりにはなりません。"
+				}
+			]
+		},
+		{
+			"ID": "20261128142011-vriq5vn",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128142011-vriq5vn",
+				"updated": "20261128142011"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "復元の手順と対象範囲："
+				},
+				{
+					"Type": "NodeText",
+					"Data": " "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-txrc7z1",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "データ履歴"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " / "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-gc0tuyd",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "データバックアップ"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " / "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20260907120000-cryja01",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "暗号化ノートブック"
+				}
+			]
+		},
 		{
 			"ID": "20240530101000-hju8n1m",
 			"Type": "NodeHeading",
@@ -17,7 +93,7 @@
 			"Properties": {
 				"ID": "20240530101000-gemdixd",
 				"id": "20240530101000-hju8n1m",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -32,12 +108,12 @@
 			"Properties": {
 				"ID": "20240530101000-migun97",
 				"id": "20240530101000-grikgfu",
-				"updated": "20240530101000"
+				"updated": "20261024161440"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "SiYuan はローカルデバイスでのデータの可用性を高めるため様々な対策を講じています:"
+					"Data": "自動保存、ファイル履歴、データスナップショットにより、異なる範囲のローカル復元に対応します。"
 				}
 			]
 		},
@@ -48,7 +124,7 @@
 			"Properties": {
 				"ID": "20240530101000-4r38tjf",
 				"id": "20240530101000-k0rqy1f",
-				"updated": "20240530101000"
+				"updated": "20261016111431"
 			},
 			"Children": [
 				{
@@ -165,7 +241,7 @@
 					"Properties": {
 						"ID": "20240530101000-nkz0vx0",
 						"id": "20240530101000-a1q0tns",
-						"updated": "20240530101000"
+						"updated": "20261016111431"
 					},
 					"Children": [
 						{
@@ -174,12 +250,12 @@
 							"Properties": {
 								"ID": "20240530101000-29d9d5r",
 								"id": "20240530101000-tqbcujx",
-								"updated": "20240530101000"
+								"updated": "20261016111431"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "データのエクスポートとインポートをサポート"
+									"Data": "data ディレクトリを含む Data アーカイブのエクスポートとインポートに対応していますが、設定、ファイル履歴、ローカルリポジトリを含むワークスペース全体のバックアップではありません"
 								}
 							]
 						}
@@ -223,12 +299,12 @@
 			"Properties": {
 				"ID": "20240530101000-a1mk0cz",
 				"id": "20240530101000-i54s0in",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "ただし、これらの保証はデバイスやストレージに障害や事故がない場合に限られることにご注意ください。"
+					"Data": "ディスクが故障すると、同じディスク上のノート、ファイル履歴、スナップショットをまとめて失うおそれがあります。別の端末や記録媒体にもバックアップを保管してください。"
 				}
 			]
 		},
@@ -239,7 +315,7 @@
 			"Properties": {
 				"ID": "20240530101000-c1ay3p3",
 				"id": "20240530101000-mpn2wd4",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -254,7 +330,7 @@
 			"Properties": {
 				"ID": "20240530101000-7ku8f21",
 				"id": "20240530101000-xli18xb",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -266,7 +342,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "は必須要件であり、ローカルデバイスと同期後のデータ両方の可用性が最大限に確保されています:"
+					"Data": " の後に予期しない変更があった場合は、次の方法で以前の状態を確認し、復元できます。"
 				}
 			]
 		},
@@ -277,7 +353,7 @@
 			"Properties": {
 				"ID": "20240530101000-b04m0f8",
 				"id": "20240530101000-rbpy8yh",
-				"updated": "20240530101000"
+				"updated": "20261024163013"
 			},
 			"Children": [
 				{
@@ -320,7 +396,7 @@
 					"Properties": {
 						"ID": "20240530101000-44zvvcx",
 						"id": "20240530101000-k1rgbx6",
-						"updated": "20240530101000"
+						"updated": "20261024163013"
 					},
 					"Children": [
 						{
@@ -345,7 +421,7 @@
 							"Properties": {
 								"ID": "20240530101000-udd885v",
 								"id": "20240530101000-z7cb4zm",
-								"updated": "20240530101000"
+								"updated": "20261024163013"
 							},
 							"Children": [
 								{
@@ -388,7 +464,7 @@
 									"Properties": {
 										"ID": "20240530101000-akguhci",
 										"id": "20240530101000-o3dtpkx",
-										"updated": "20240530101000"
+										"updated": "20261024163013"
 									},
 									"Children": [
 										{
@@ -397,13 +473,9 @@
 											"Properties": {
 												"ID": "20240530101000-u7jut00",
 												"id": "20240530101000-23vu06z",
-												"updated": "20240530101000"
+												"updated": "20261024163013"
 											},
 											"Children": [
-												{
-													"Type": "NodeText",
-													"Data": "​"
-												},
 												{
 													"Type": "NodeTextMark",
 													"TextMarkType": "kbd",
@@ -411,16 +483,16 @@
 												},
 												{
 													"Type": "NodeText",
-													"Data": "​ - "
+													"Data": " - "
 												},
 												{
 													"Type": "NodeTextMark",
 													"TextMarkType": "kbd",
-													"TextMarkTextContent": "クラウド"
+													"TextMarkTextContent": "アカウントと同期"
 												},
 												{
 													"Type": "NodeText",
-													"Data": "​ - "
+													"Data": " - "
 												},
 												{
 													"Type": "NodeTextMark",
@@ -429,7 +501,11 @@
 												},
 												{
 													"Type": "NodeText",
-													"Data": "​ を有効にすると、競合が発生した両方のファイルが保持され手動で解決できます"
+													"Data": " も有効にできます"
+												},
+												{
+													"Type": "NodeText",
+													"Data": "​"
 												}
 											]
 										}
@@ -449,7 +525,7 @@
 					"Properties": {
 						"ID": "20240530101000-nyzun0d",
 						"id": "20240530101000-mf4c8af",
-						"updated": "20240530101000"
+						"updated": "20261024163013"
 					},
 					"Children": [
 						{
@@ -458,21 +534,17 @@
 							"Properties": {
 								"ID": "20240530101000-8udeowr",
 								"id": "20240530101000-uhpkagj",
-								"updated": "20240530101000"
+								"updated": "20261024163013"
 							},
 							"Children": [
 								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "データ履歴"
+									"TextMarkTextContent": "履歴"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -481,7 +553,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " からクラウドスナップショットを閲覧・ダウンロードできます。幅の広いウィンドウではクラウド欄を使い、狭いウィンドウでは "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -490,7 +562,11 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ から、クラウドスナップショットの閲覧とダウンロードが行えます"
+									"Data": "​ に切り替えます"
+								},
+								{
+									"Type": "NodeText",
+									"Data": "​"
 								}
 							]
 						}
@@ -505,7 +581,7 @@
 			"Properties": {
 				"ID": "20240530101000-e3nuntk",
 				"id": "20240530101000-wieu43b",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -520,12 +596,12 @@
 			"Properties": {
 				"ID": "20240530101000-geqygil",
 				"id": "20240530101000-v82qhhl",
-				"updated": "20240530101000"
+				"updated": "20261128142011"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "上記の安全策により、データの可用性に関する懸念は大幅に低減されています。安心してこのサービスをご利用いただけます。"
+					"Data": "必要な時点のバックアップが存在し、復元に必要なキーが使えることを定期的に確認してください。異常に気付いたら現在のデータを保全し、該当する復元手順に進みます。"
 				}
 			]
 		},
@@ -550,12 +626,12 @@
 			"Properties": {
 				"ID": "20240530101000-oa2gzhr",
 				"id": "20240530101000-j001igy",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "データの可用性は最優先事項であり、皆様のご協力のもと継続的な改善を行っています。さらなるフィードバックやご提案をお待ちしています。"
+					"Data": "定期的に、文書とその添付ファイルをバックアップから取り出せるか試してください。別の場所に復元すれば、現在のノートを保ったまま確認できます。"
 				}
 			]
 		},

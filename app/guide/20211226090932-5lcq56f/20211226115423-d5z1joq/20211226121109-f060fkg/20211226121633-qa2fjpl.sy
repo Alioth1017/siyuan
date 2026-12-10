@@ -6,7 +6,7 @@
 		"id": "20211226121633-qa2fjpl",
 		"title": "圖示",
 		"type": "doc",
-		"updated": "20230821210641"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20230418094656-xyftj25",
-				"updated": "20230418094656"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -29,12 +29,23 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20230418094656-c550ypj",
-				"updated": "20230418095450"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "圖示包可以從社區集市下載或者手動安裝。"
+					"Data": "圖示包可以更換工具列、面板和選單使用的圖示。若要調整整個介面的配色或樣式，請參閱"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20211226121326-v5kpxfp",
+					"TextMarkBlockRefSubtype": "d",
+					"TextMarkTextContent": "主題"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "。"
 				}
 			]
 		},
@@ -44,7 +55,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20230418094656-t7xqmab",
-				"updated": "20230418094656"
+				"updated": "20261128154408"
 			},
 			"Children": [
 				{
@@ -59,7 +70,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20230418094656-bz4b34z",
-				"updated": "20230418095512"
+				"updated": "20261016202635"
 			},
 			"Children": [
 				{
@@ -71,7 +82,7 @@
 					},
 					"Properties": {
 						"id": "20230418094656-xzkir4a",
-						"updated": "20230418095512"
+						"updated": "20261016202635"
 					},
 					"Children": [
 						{
@@ -79,7 +90,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20230418094656-b60gk4h",
-								"updated": "20230418095512"
+								"updated": "20261016202635"
 							},
 							"Children": [
 								{
@@ -89,20 +100,11 @@
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "設置"
+									"TextMarkTextContent": "設定"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "外觀"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -111,7 +113,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -120,7 +122,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ 中在線瀏覽社區開發者貢獻的圖示"
+									"Data": " 中在線瀏覽社區開發者貢獻的圖示"
 								}
 							]
 						}
@@ -157,12 +159,53 @@
 			]
 		},
 		{
+			"ID": "20261128154110-fbdlkbx",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128154110-fbdlkbx",
+				"updated": "20261128154110"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "安裝後，在 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "設定"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "外觀"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "圖示"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 選擇圖示包，檢查工具列圖示是否已更換。只想使用圖示包時，完成安裝和選擇即可；下方製作步驟供開發者參考。"
+				}
+			]
+		},
+		{
 			"ID": "20211226121706-w851d2z",
 			"Type": "NodeHeading",
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20211226121706-w851d2z",
-				"updated": "20230418094733"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -179,7 +222,7 @@
 			},
 			"Properties": {
 				"id": "20211226121706-viwqv34",
-				"updated": "20211228132256"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -237,7 +280,7 @@
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "設置"
+									"TextMarkTextContent": "設定"
 								},
 								{
 									"Type": "NodeText",
@@ -311,7 +354,7 @@
 					},
 					"Properties": {
 						"id": "20211226121706-p79zg01",
-						"updated": "20211228132121"
+						"updated": "20260809232000"
 					},
 					"Children": [
 						{
@@ -319,17 +362,17 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20211226121706-6c40bbw",
-								"updated": "20211228132121"
+								"updated": "20260809232000"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "重啟後在 "
+									"Data": "重新啟動後在 "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "設置"
+									"TextMarkTextContent": "設定"
 								},
 								{
 									"Type": "NodeText",
@@ -365,12 +408,12 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20211226121706-a90q78f",
-				"updated": "20211226003711"
+				"updated": "20261128154110"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "開發"
+					"Data": "開發參考：製作圖示包"
 				}
 			]
 		},
@@ -380,7 +423,7 @@
 			"HeadingLevel": 3,
 			"Properties": {
 				"id": "20211226121706-wle01ma",
-				"updated": "20211226003711"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -397,7 +440,7 @@
 			},
 			"Properties": {
 				"id": "20211226121706-eq30hv9",
-				"updated": "20230821210641"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -460,7 +503,7 @@
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "設置"
+									"TextMarkTextContent": "設定"
 								},
 								{
 									"Type": "NodeText",
@@ -504,7 +547,7 @@
 					},
 					"Properties": {
 						"id": "20211226121706-cxvhk6a",
-						"updated": "20230821210641"
+						"updated": "20260804235500"
 					},
 					"Children": [
 						{
@@ -512,7 +555,7 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20211226121706-v9ibyud",
-								"updated": "20230821210641"
+								"updated": "20260804235500"
 							},
 							"Children": [
 								{
@@ -553,7 +596,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ 文件，具體示例請參考 github repo: siyuan-note/icon-sample"
+									"Data": "​ 文件，具體示例請參考 GitHub repo: siyuan-note/icon-sample"
 								}
 							]
 						}
@@ -609,7 +652,7 @@
 					},
 					"Properties": {
 						"id": "20211226121706-o93muxl",
-						"updated": "20211228132107"
+						"updated": "20260809232000"
 					},
 					"Children": [
 						{
@@ -617,17 +660,17 @@
 							"Type": "NodeParagraph",
 							"Properties": {
 								"id": "20211226121706-1nrmdby",
-								"updated": "20211228132107"
+								"updated": "20260809232000"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "重啟 "
+									"Data": "重新啟動後在 "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "設置"
+									"TextMarkTextContent": "設定"
 								},
 								{
 									"Type": "NodeText",
@@ -1228,7 +1271,7 @@
 												{
 													"Type": "NodeTextMark",
 													"TextMarkType": "code",
-													"TextMarkTextContent": "material"
+													"TextMarkTextContent": "litheness"
 												},
 												{
 													"Type": "NodeText",
@@ -1260,7 +1303,7 @@
 												{
 													"ID": "20220307092237-1akc4ed",
 													"Type": "NodeCodeBlockCode",
-													"Data": "\u003cscript src=\"material/icon.js\"\u003e\u003c/script\u003e\n",
+													"Data": "\u003cscript src=\"litheness/icon.js\"\u003e\u003c/script\u003e\n",
 													"Properties": {
 														"id": "20220307092237-1akc4ed"
 													}
@@ -1337,7 +1380,7 @@
 												{
 													"Type": "NodeTextMark",
 													"TextMarkType": "kbd",
-													"TextMarkTextContent": "設置"
+													"TextMarkTextContent": "設定"
 												},
 												{
 													"Type": "NodeText",
@@ -1377,7 +1420,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20211226121706-yo7ar0b",
-				"updated": "20221114173643"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -1391,7 +1434,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20221114173532-no1mtxr",
-				"updated": "20230820184008"
+				"updated": "20260809232000"
 			},
 			"Children": [
 				{
@@ -1401,7 +1444,7 @@
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "a",
-					"TextMarkAHref": "https://b3log.org/siyuan/community.html",
+					"TextMarkAHref": "https://github.com/siyuan-note/bazaar",
 					"TextMarkTextContent": "社區集市倉庫"
 				},
 				{

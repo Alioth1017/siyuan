@@ -7,9 +7,45 @@
 		"id": "20210808180303-6yi0dv5",
 		"title": "Content Block",
 		"type": "doc",
-		"updated": "20240508004133"
+		"updated": "20261201155337"
 	},
 	"Children": [
+		{
+			"ID": "20261201155337-q94fuqy",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261201155337-q94fuqy",
+				"updated": "20261201155337"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "To jump from one note to a particular passage in another, see "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20200924101256-f8b1sbi",
+					"TextMarkBlockRefSubtype": "d",
+					"TextMarkTextContent": "Reference content blocks"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". To display tasks or excerpts from several documents in one place, see "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20201117112518-dott91x",
+					"TextMarkBlockRefSubtype": "d",
+					"TextMarkTextContent": "Embed content blocks"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". The full list of topics follows."
+				}
+			]
+		},
 		{
 			"ID": "20240508004133-v0dtdgq",
 			"Type": "NodeParagraph",
@@ -49,7 +85,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20240508004133-qii4jdf",
-				"updated": "20240508004133"
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
@@ -57,7 +93,7 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20200924101256-f8b1sbi",
 					"TextMarkBlockRefSubtype": "d",
-					"TextMarkTextContent": "Ref Content Block"
+					"TextMarkTextContent": "Reference content blocks"
 				}
 			]
 		},
@@ -66,7 +102,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20240508004133-5dhbqvk",
-				"updated": "20240508004133"
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
@@ -74,7 +110,7 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20200924101200-gss5vee",
 					"TextMarkBlockRefSubtype": "d",
-					"TextMarkTextContent": "Navigate in the Content Block"
+					"TextMarkTextContent": "Navigate between content blocks"
 				}
 			]
 		},
@@ -100,7 +136,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20240508004133-uqr0mi8",
-				"updated": "20240508004133"
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
@@ -108,7 +144,7 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20201117112518-dott91x",
 					"TextMarkBlockRefSubtype": "d",
-					"TextMarkTextContent": "Embed Content Block"
+					"TextMarkTextContent": "Embed content blocks"
 				}
 			]
 		},
@@ -117,7 +153,7 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20240508004133-vmv4jyo",
-				"updated": "20240508004133"
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
@@ -125,7 +161,7 @@
 					"TextMarkType": "block-ref",
 					"TextMarkBlockRefID": "20210613191509-cbkxcbz",
 					"TextMarkBlockRefSubtype": "d",
-					"TextMarkTextContent": "Content Block Attribute"
+					"TextMarkTextContent": "Content block attributes"
 				}
 			]
 		}

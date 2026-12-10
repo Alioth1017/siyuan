@@ -4,9 +4,9 @@
 	"Type": "NodeDocument",
 	"Properties": {
 		"id": "20211226122728-cnqf7rz",
-		"title": "超連結",
+		"title": "區塊超連結",
 		"type": "doc",
-		"updated": "20250115153431"
+		"updated": "20261128151639"
 	},
 	"Children": [
 		{
@@ -48,85 +48,114 @@
 			]
 		},
 		{
-			"ID": "20211226122740-42passj",
-			"Type": "NodeHeading",
-			"HeadingLevel": 2,
-			"Properties": {
-				"id": "20211226122740-42passj",
-				"updated": "20211226152057"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "連結格式"
-				}
-			]
-		},
-		{
-			"ID": "20211226122740-4qaa4jj",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20211226122740-4qaa4jj",
-				"updated": "20211226122740"
-			},
-			"Children": [
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "siyuan://blocks/{id}"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "：直接打開內容塊，需要該塊所在筆記本已經處於打開狀態。"
-				}
-			]
-		},
-		{
-			"ID": "20220312232908-01dtfft",
-			"Type": "NodeParagraph",
-			"Properties": {
-				"id": "20220312232908-01dtfft",
-				"updated": "20220312232908"
-			},
-			"Children": [
-				{
-					"Type": "NodeText",
-					"Data": "加入查詢字符串參數 "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "focus=1"
-				},
-				{
-					"Type": "NodeText",
-					"Data": " （"
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "siyuan://blocks/{id}?focus=1"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "）表示聚焦打開。"
-				}
-			]
-		},
-		{
 			"ID": "20211226122740-u3u7oza",
 			"Type": "NodeHeading",
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20211226122740-u3u7oza",
-				"updated": "20250115153431"
+				"updated": "20261128151639"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "使用方式"
+					"Data": "複製並開啟一個區塊連結"
 				}
 			]
+		},
+		{
+			"ID": "20261128151639-jhuhnu4",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128151639-jhuhnu4",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "先在思源中開啟目標區塊所在的筆記本。依下方入口複製連結，貼到支援超連結的軟體中並開啟，確認思源桌面端定位到原區塊。連結用於定位既有內容，不會把筆記內容複製給對方；接收端仍需能存取該區塊。"
+				}
+			]
+		},
+		{
+			"ID": "20261128151639-44blcb4",
+			"Type": "NodeList",
+			"Properties": {
+				"id": "20261128151639-44blcb4",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"ID": "20211226122740-32793j4",
+					"Type": "NodeListItem",
+					"ListData": {
+						"BulletChar": 42,
+						"Marker": "Kg=="
+					},
+					"Properties": {
+						"id": "20211226122740-32793j4",
+						"updated": "20261128151654"
+					},
+					"Children": [
+						{
+							"ID": "20211226122740-0ub46as",
+							"Type": "NodeParagraph",
+							"Properties": {
+								"id": "20211226122740-0ub46as",
+								"updated": "20261128151654"
+							},
+							"Children": [
+								{
+									"Type": "NodeText",
+									"Data": ""
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "區塊標菜單"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "複製"
+								},
+								{
+									"Type": "NodeText",
+									"Data": " - "
+								},
+								{
+									"Type": "NodeTextMark",
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "複製區塊超連結"
+								},
+								{
+									"Type": "NodeText",
+									"Data": ""
+								}
+							]
+						}
+					]
+				}
+			],
+			"ListData": {}
+		},
+		{
+			"ID": "20261128151639-8dj63cc",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128151639-8dj63cc",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "無法開啟時：檢查系統協定註冊"
+				}
+			],
+			"HeadingLevel": 2
 		},
 		{
 			"ID": "20211226122740-ndxef8x",
@@ -134,7 +163,7 @@
 			"ListData": {},
 			"Properties": {
 				"id": "20211226122740-ndxef8x",
-				"updated": "20250115153431"
+				"updated": "20261128151654"
 			},
 			"Children": [
 				{
@@ -183,7 +212,7 @@
 					},
 					"Properties": {
 						"id": "20220407101252-wamwefo",
-						"updated": "20220407101441"
+						"updated": "20261016202635"
 					},
 					"Children": [
 						{
@@ -206,7 +235,7 @@
 							"ListData": {},
 							"Properties": {
 								"id": "20220407101310-bgqqmi9",
-								"updated": "20220407101441"
+								"updated": "20261016202635"
 							},
 							"Children": [
 								{
@@ -217,7 +246,8 @@
 										"Marker": "Kg=="
 									},
 									"Properties": {
-										"id": "20220407101310-fahpj3n"
+										"id": "20220407101310-fahpj3n",
+										"updated": "20261016111305"
 									},
 									"Children": [
 										{
@@ -247,7 +277,8 @@
 											"Type": "NodeList",
 											"ListData": {},
 											"Properties": {
-												"id": "20220407101310-8yliefs"
+												"id": "20220407101310-8yliefs",
+												"updated": "20261016111305"
 											},
 											"Children": [
 												{
@@ -258,20 +289,22 @@
 														"Marker": "Kg=="
 													},
 													"Properties": {
-														"id": "20220407101310-rqkhv3e"
+														"id": "20220407101310-rqkhv3e",
+														"updated": "20261016111305"
 													},
 													"Children": [
 														{
 															"ID": "20220407101310-m2ypc07",
 															"Type": "NodeParagraph",
 															"Properties": {
-																"id": "20220407101310-m2ypc07"
+																"id": "20220407101310-m2ypc07",
+																"updated": "20261016111305"
 															},
 															"Children": [
 																{
 																	"Type": "NodeTextMark",
 																	"TextMarkType": "code",
-																	"TextMarkTextContent": "MimeType=MimeType=x-scheme-handler/siyuan;"
+																	"TextMarkTextContent": "MimeType=x-scheme-handler/siyuan;"
 																}
 															]
 														}
@@ -335,7 +368,7 @@
 									},
 									"Properties": {
 										"id": "20220407101310-m7boufe",
-										"updated": "20220407101441"
+										"updated": "20261016202635"
 									},
 									"Children": [
 										{
@@ -382,7 +415,8 @@
 											"ID": "20220407101310-9st6ipm",
 											"Type": "NodeParagraph",
 											"Properties": {
-												"id": "20220407101310-9st6ipm"
+												"id": "20220407101310-9st6ipm",
+												"updated": "20261016202635"
 											},
 											"Children": [
 												{
@@ -397,7 +431,7 @@
 												},
 												{
 													"Type": "NodeText",
-													"Data": "。"
+													"Data": ""
 												}
 											]
 										}
@@ -406,61 +440,108 @@
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20211226122740-42passj",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20211226122740-42passj",
+				"updated": "20261128151639"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "參考：連結格式"
+				}
+			]
+		},
+		{
+			"ID": "20211226122740-4qaa4jj",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20211226122740-4qaa4jj",
+				"updated": "20260730184353"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "siyuan://blocks/{id}"
 				},
 				{
-					"ID": "20211226122740-32793j4",
-					"Type": "NodeListItem",
-					"ListData": {
-						"BulletChar": 42,
-						"Marker": "Kg=="
-					},
-					"Properties": {
-						"id": "20211226122740-32793j4",
-						"updated": "20250115153431"
-					},
-					"Children": [
-						{
-							"ID": "20211226122740-0ub46as",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"id": "20211226122740-0ub46as",
-								"updated": "20250115153431"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "塊標菜單"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "複製"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​ - "
-								},
-								{
-									"Type": "NodeTextMark",
-									"TextMarkType": "kbd",
-									"TextMarkTextContent": "複製塊超連結"
-								},
-								{
-									"Type": "NodeText",
-									"Data": "​"
-								}
-							]
-						}
-					]
+					"Type": "NodeText",
+					"Data": "：直接打開內容區塊，需要該區塊所在筆記本已經處於打開狀態。"
+				}
+			]
+		},
+		{
+			"ID": "20220312232908-01dtfft",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20220312232908-01dtfft",
+				"updated": "20260809232000"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "支援的查詢參數包括："
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "focus=1"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 表示聚焦開啟，"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "fullscreen=1"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 表示全螢幕開啟。資料庫條目超連結還可包含 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "avItemID"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "avViewID"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 和 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "avGroupID"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "，這些參數通常由 "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "複製條目超連結"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 自動生成。"
 				}
 			]
 		},

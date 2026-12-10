@@ -4,9 +4,9 @@
 	"Type": "NodeDocument",
 	"Properties": {
 		"id": "20210613191509-cbkxcbz",
-		"title": "Content Block Attribute",
+		"title": "Content block attributes",
 		"type": "doc",
-		"updated": "20251201102407"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -15,7 +15,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20210613191548-b394bll",
-				"updated": "20210613191548"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -29,12 +29,142 @@
 			"Type": "NodeParagraph",
 			"Properties": {
 				"id": "20210613191548-o34mmas",
-				"updated": "20210613191548"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Attributes exist in the form of key-value pairs. We can enrich the connotation of the content block by setting attributes on the content block. Attributes are divided into built-in attributes and custom attributes."
+					"Data": "Use attributes to name a block, give it an alias, or track progress. Each attribute has a name and a value. For example, a progress attribute might have the value 30. You can use the built-in attributes below or add your own."
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-9x2hrhp",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128153026-9x2hrhp",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Add attributes to a block"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128153026-7kz2s1t",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128153026-7kz2s1t",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Open the target's "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Block icon menu"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Attributes"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Try setting a name or alias on a paragraph and reopen the panel to check it; attributes describe the block without replacing its text. To filter by progress, add the custom attribute progress with value 30 and priority with value 2. After saving, use custom-progress and custom-priority in the query example below."
+				}
+			]
+		},
+		{
+			"ID": "20210613191548-65gd8yo",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"id": "20210613191548-65gd8yo",
+				"updated": "20261128153037"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Custom attributes"
+				}
+			]
+		},
+		{
+			"ID": "20251201102224-5uvilvm",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20251201102224-5uvilvm",
+				"updated": "20261128153037"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Set custom attributes through "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Block icon menu"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Attributes"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Names must start with a lowercase English letter and may contain lowercase English letters, digits, and hyphens (-), such as "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "doing"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ", "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "day1"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ", or "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "project-id"
+				},
+				{
+					"Type": "NodeText",
+					"Data": ". Uppercase input is converted to lowercase. SiYuan adds the "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "custom-"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " prefix when saving to distinguish custom attributes from built-in ones."
 				}
 			]
 		},
@@ -44,7 +174,7 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20210613191548-ckua3q3",
-				"updated": "20210613191548"
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
@@ -62,7 +192,7 @@
 			],
 			"Properties": {
 				"id": "20210613191548-n6dt4hc",
-				"updated": "20210613191633"
+				"updated": "20261012014859"
 			},
 			"Children": [
 				{
@@ -146,7 +276,7 @@
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "Alias of content block"
+									"Data": "Alias of the content block"
 								}
 							]
 						}
@@ -209,76 +339,105 @@
 			]
 		},
 		{
-			"ID": "20210613191548-65gd8yo",
+			"ID": "20261012014537-d763t09",
 			"Type": "NodeHeading",
-			"HeadingLevel": 2,
 			"Properties": {
-				"id": "20210613191548-65gd8yo",
-				"updated": "20251201102407"
+				"id": "20261012014537-d763t09",
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Custom attributes"
+					"Data": "Edit aliases"
+				}
+			],
+			"HeadingLevel": 3
+		},
+		{
+			"ID": "20261012014537-a0f03gx",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261012014537-a0f03gx",
+				"updated": "20261024163828"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "In the attribute panel, aliases appear as separate chips. Click Add alias to add one or click an existing alias to edit it; click its close icon to remove it. Separate multiple aliases with English commas to add them together. "
 				}
 			]
 		},
 		{
-			"ID": "20251201102224-5uvilvm",
+			"ID": "20261024163828-0gax1k2",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20251201102224-5uvilvm",
-				"updated": "20251201102407"
+				"id": "20261024163828-0gax1k2",
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Custom attributes are set by the user through the "
+					"Data": "Press "
 				},
 				{
 					"Type": "NodeTextMark",
-					"TextMarkType": "code kbd",
-					"TextMarkTextContent": "Block icon menu"
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Enter"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ -"
+					"Data": " to save, or move focus away from the input. Press "
 				},
 				{
 					"Type": "NodeTextMark",
-					"TextMarkType": "code kbd",
-					"TextMarkTextContent": "Attribute"
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Esc"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​, attribute names can only use lowercase English letters and Arabic numerals and must begin with a letter (e.g., "
+					"Data": " to cancel the current input. Leading and trailing whitespace, empty entries and exact duplicates are removed from new input."
+				},
+				{
+					"Type": "NodeText",
+					"Data": " "
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-w4equd1",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128153026-w4equd1",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Reference: saving and ordering aliases"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261024163828-86vg1pz",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261024163828-86vg1pz",
+				"updated": "20261024163828"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "Drag aliases to reorder them; the order is saved when you release. Touchscreens also support dragging. Press "
 				},
 				{
 					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "doing"
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Esc"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​, "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "day1"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​). After setting, SiYuan will automatically add the prefix "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "custom-"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​ to the attribute name to distinguish it from built-in attributes."
+					"Data": " while dragging to cancel the reorder."
 				}
 			]
 		},
@@ -288,12 +447,12 @@
 			"HeadingLevel": 2,
 			"Properties": {
 				"id": "20210613191548-ihlwok9",
-				"updated": "20210613191548"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "Query content blocks based on attributes"
+					"Data": "Reference: querying attributes"
 				}
 			]
 		},

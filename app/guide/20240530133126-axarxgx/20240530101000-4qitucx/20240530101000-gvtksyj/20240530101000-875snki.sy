@@ -7,7 +7,7 @@
 		"id": "20240530101000-875snki",
 		"title": "コンテンツブロックの属性",
 		"type": "doc",
-		"updated": "20251201102644"
+		"updated": "20261201155052"
 	},
 	"Children": [
 		{
@@ -17,7 +17,7 @@
 			"Properties": {
 				"ID": "20240530101000-lnze8xi",
 				"id": "20240530101000-hpikfb4",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
@@ -32,12 +32,139 @@
 			"Properties": {
 				"ID": "20240530101000-jjim6eb",
 				"id": "20240530101000-qgrtd88",
-				"updated": "20240530101000"
+				"updated": "20261201155052"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "属性には組み込み属性とカスタム属性があり、キーと値のペアの形で存在します。コンテンツブロックに属性を設定することで、コンテンツブロックの意味合いを広げることができます。"
+					"Data": "属性を使うと、ブロックに名前や別名を付けたり、進捗を記録したりできます。属性には名前と値があります。たとえば「進捗」の値を 30 にできます。以下の組み込み属性のほか、自分で追加した属性も使えます。"
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-11s62ux",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128153026-11s62ux",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "ブロックに属性を付ける"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261128153026-sisiwze",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261128153026-sisiwze",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "対象の "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "ブロックメニュー"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "属性"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を開きます。段落に名前や別名を付け、パネルを開き直して確認してください。属性は補足情報であり、本文を置き換えません。進捗で絞り込む例では、カスタム属性 progress に 30、priority に 2 を設定します。保存後は、以下のクエリ例で custom-progress と custom-priority を使用します。"
+				}
+			]
+		},
+		{
+			"ID": "20240530101000-41pnskz",
+			"Type": "NodeHeading",
+			"HeadingLevel": 2,
+			"Properties": {
+				"ID": "20240530101000-i0jnklc",
+				"id": "20240530101000-41pnskz",
+				"updated": "20261128153038"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "カスタム属性"
+				}
+			]
+		},
+		{
+			"ID": "20240530101000-qc6ciit",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20240530101000-qc6ciit",
+				"updated": "20261128153038"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "ブロックメニュー"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "属性"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " でカスタム属性を設定します。属性名は英小文字で始め、英小文字、数字、ハイフン（-）を使えます。例は "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "doing"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "day1"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "project-id"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " です。英大文字は小文字に変換されます。保存時に、組み込み属性と区別するための "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "code",
+					"TextMarkTextContent": "custom-"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " 接頭辞が自動で付きます。"
 				}
 			]
 		},
@@ -48,7 +175,7 @@
 			"Properties": {
 				"ID": "20240530101000-9eowlvm",
 				"id": "20240530101000-enq56zt",
-				"updated": "20240530101000"
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
@@ -68,7 +195,7 @@
 				"ID": "20240530101000-ue0r5sh",
 				"colgroup": "|",
 				"id": "20240530101000-essns4c",
-				"updated": "20240530101000"
+				"updated": "20261012014859"
 			},
 			"Children": [
 				{
@@ -215,68 +342,97 @@
 			]
 		},
 		{
-			"ID": "20240530101000-41pnskz",
+			"ID": "20261012014537-oulahy6",
 			"Type": "NodeHeading",
-			"HeadingLevel": 2,
 			"Properties": {
-				"ID": "20240530101000-i0jnklc",
-				"id": "20240530101000-41pnskz",
-				"updated": "20251201102644"
+				"id": "20261012014537-oulahy6",
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "カスタム属性"
+					"Data": "別名の編集"
+				}
+			],
+			"HeadingLevel": 3
+		},
+		{
+			"ID": "20261012014537-f0itvsm",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261012014537-f0itvsm",
+				"updated": "20261024163828"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "属性パネルでは、エイリアスが個別のチップとして表示されます。「エイリアスを追加」で追加し、既存のエイリアスをクリックして編集し、閉じるアイコンで削除できます。半角カンマで区切ると、複数のエイリアスをまとめて追加できます。"
 				}
 			]
 		},
 		{
-			"ID": "20240530101000-qc6ciit",
+			"ID": "20261024163828-makfsjk",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"id": "20240530101000-qc6ciit",
-				"updated": "20251201102644"
+				"id": "20261024163828-makfsjk",
+				"updated": "20261024163828"
 			},
 			"Children": [
 				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Enter"
+				},
+				{
 					"Type": "NodeText",
-					"Data": "カスタム属性は、ブロックメニューから "
+					"Data": " キーを押すか入力欄からフォーカスを移すと保存され、"
 				},
 				{
 					"Type": "NodeTextMark",
 					"TextMarkType": "kbd",
-					"TextMarkTextContent": "属性"
+					"TextMarkTextContent": "Esc"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​ を選んで設定します。属性名には小文字の英語とアラビア数字のみを使用でき、文字で始まる必要があります（例："
+					"Data": " キーで今回の入力を取り消せます。新しい入力では、前後の空白、空の項目、完全に一致する重複項目が除去されます。"
+				}
+			]
+		},
+		{
+			"ID": "20261128153026-w4aud6p",
+			"Type": "NodeHeading",
+			"Properties": {
+				"id": "20261128153026-w4aud6p",
+				"updated": "20261128153026"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "参考：別名の保存と並べ替え"
+				}
+			],
+			"HeadingLevel": 2
+		},
+		{
+			"ID": "20261024163828-6mp36pl",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261024163828-6mp36pl",
+				"updated": "20261024163828"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "エイリアスをドラッグして順序を変更でき、離すと保存されます。タッチスクリーンでもドラッグできます。ドラッグ中に "
 				},
 				{
 					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "doing"
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "Esc"
 				},
 				{
 					"Type": "NodeText",
-					"Data": "​、"
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "day1"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​）。属性を設定すると、組み込み属性と区別するため属性名に "
-				},
-				{
-					"Type": "NodeTextMark",
-					"TextMarkType": "code",
-					"TextMarkTextContent": "custom-"
-				},
-				{
-					"Type": "NodeText",
-					"Data": "​ プレフィックスが付与されます。"
+					"Data": " キーを押すと並べ替えを取り消せます。"
 				}
 			]
 		},
@@ -287,12 +443,12 @@
 			"Properties": {
 				"ID": "20240530101000-8f6g4da",
 				"id": "20240530101000-st9ddhf",
-				"updated": "20240530101000"
+				"updated": "20261128153026"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "属性に基づいたコンテンツブロックのクエリ"
+					"Data": "参考：属性による検索"
 				}
 			]
 		},

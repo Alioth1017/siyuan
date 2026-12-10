@@ -7,7 +7,7 @@
 		"id": "20240530101000-gc0tuyd",
 		"title": "データバックアップ",
 		"type": "doc",
-		"updated": "20240530101000"
+		"updated": "20261201173238"
 	},
 	"Children": [
 		{
@@ -15,7 +15,6 @@
 			"Type": "NodeHeading",
 			"HeadingLevel": 2,
 			"Properties": {
-				"ID": "20240530101000-06wywfi",
 				"id": "20240530101000-1071qb0",
 				"updated": "20240530101000"
 			},
@@ -27,17 +26,16 @@
 			]
 		},
 		{
-			"ID": "20240530101000-sb8vzo1",
+			"ID": "20260614145039-oghhabl",
 			"Type": "NodeParagraph",
 			"Properties": {
-				"ID": "20240530101000-cawoxm6",
-				"id": "20240530101000-sb8vzo1",
-				"updated": "20240530101000"
+				"id": "20260614145039-oghhabl",
+				"updated": "20260614145051"
 			},
 			"Children": [
 				{
 					"Type": "NodeText",
-					"Data": "データバックアップとは"
+					"Data": "データバックアップとは、"
 				},
 				{
 					"Type": "NodeTextMark",
@@ -48,7 +46,7 @@
 				},
 				{
 					"Type": "NodeText",
-					"Data": "をクラウドにアップロードすることを指します。"
+					"Data": "をクラウドにアップロードすることです。データ同期とは異なります：同期の目的は複数デバイス間のデータを一致させることですが、バックアップは万一に備えて手動でスナップショットをアップロードして保存することです。"
 				}
 			]
 		},
@@ -59,7 +57,7 @@
 			"Properties": {
 				"ID": "20240530101000-8fowrbc",
 				"id": "20240530101000-k3k2ztd",
-				"updated": "20240530101000"
+				"updated": "20261201173238"
 			},
 			"Children": [
 				{
@@ -77,7 +75,7 @@
 			"Properties": {
 				"ID": "20240530101000-0xlt5lu",
 				"id": "20240530101000-t8xga8c",
-				"updated": "20240530101000"
+				"updated": "20261201173238"
 			},
 			"Children": [
 				{
@@ -92,7 +90,7 @@
 					"Properties": {
 						"ID": "20240530101000-1suh68v",
 						"id": "20240530101000-pg1unv0",
-						"updated": "20240530101000"
+						"updated": "20261128142011"
 					},
 					"Children": [
 						{
@@ -101,13 +99,9 @@
 							"Properties": {
 								"ID": "20240530101000-e66hp0l",
 								"id": "20240530101000-w39u57i",
-								"updated": "20240530101000"
+								"updated": "20261128142011"
 							},
 							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "データバックアップを利用するには"
-								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "block-ref",
@@ -117,7 +111,7 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "する必要があります"
+									"Data": "します。これはバックアップを使うための前提であり、アップロード完了を意味しません。続けて以下のタグ付け、アップロード、クラウド一覧での確認を行ってください。"
 								}
 							]
 						}
@@ -135,7 +129,7 @@
 					"Properties": {
 						"ID": "20240530101000-ho2ujhs",
 						"id": "20240530101000-236te0m",
-						"updated": "20240530101000"
+						"updated": "20260914101605"
 					},
 					"Children": [
 						{
@@ -144,21 +138,17 @@
 							"Properties": {
 								"ID": "20240530101000-sa1nf4z",
 								"id": "20240530101000-ao85v8q",
-								"updated": "20240530101000"
+								"updated": "20260914101605"
 							},
 							"Children": [
 								{
-									"Type": "NodeText",
-									"Data": "​"
-								},
-								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "データ履歴"
+									"TextMarkTextContent": "履歴"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ - "
+									"Data": " - "
 								},
 								{
 									"Type": "NodeTextMark",
@@ -167,16 +157,16 @@
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ タブを開き、バックアップしたいスナップショットを選択して "
+									"Data": " を開き、ローカル欄でバックアップするスナップショットを探して、その項目の "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "タグアイコン"
+									"TextMarkTextContent": "スナップショットにタグを付ける"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ をクリックします"
+									"Data": " をクリックし、タグを入力します"
 								}
 							]
 						}
@@ -194,7 +184,7 @@
 					"Properties": {
 						"ID": "20240530101000-jjg53wa",
 						"id": "20240530101000-za65ndl",
-						"updated": "20240530101000"
+						"updated": "20260914101605"
 					},
 					"Children": [
 						{
@@ -203,30 +193,30 @@
 							"Properties": {
 								"ID": "20240530101000-77wtdl0",
 								"id": "20240530101000-uv0qj06",
-								"updated": "20240530101000"
+								"updated": "20260914101605"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "ドロップダウンリストから "
+									"Data": "上部の "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "ローカルのタグ付きスナップショット"
+									"TextMarkTextContent": "タグ付きスナップショット"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ を選択し、アップロードしたいスナップショットを選択して "
+									"Data": " に切り替え、ローカル欄でアップロードするタグ付きスナップショットを探して "
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "アップロードアイコン"
+									"TextMarkTextContent": "アップロード"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ をクリックします"
+									"Data": " をクリックします"
 								}
 							]
 						}
@@ -244,7 +234,7 @@
 					"Properties": {
 						"ID": "20240530101000-mbwy12q",
 						"id": "20240530101000-w0h8rba",
-						"updated": "20240530101000"
+						"updated": "20260914101605"
 					},
 					"Children": [
 						{
@@ -253,68 +243,59 @@
 							"Properties": {
 								"ID": "20240530101000-07hv5ac",
 								"id": "20240530101000-tdiqm45",
-								"updated": "20240530101000"
+								"updated": "20260914101605"
 							},
 							"Children": [
 								{
 									"Type": "NodeText",
-									"Data": "アップロードが完了したら、ドロップダウンリストから "
+									"Data": "アップロード後はクラウド欄でバックアップしたタグ付きスナップショットを確認できます。幅の狭いウィンドウやモバイルでは、"
 								},
 								{
 									"Type": "NodeTextMark",
 									"TextMarkType": "kbd",
-									"TextMarkTextContent": "クラウドのタグ付きスナップショット"
+									"TextMarkTextContent": "ローカルスナップショット"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "​ を選択すると、クラウドにバックアップされたスナップショットが表示されます"
-								}
-							]
-						}
-					]
-				},
-				{
-					"ID": "20240530101000-jmxnm5t",
-					"Type": "NodeListItem",
-					"ListData": {
-						"Typ": 1,
-						"Delimiter": 46,
-						"Marker": "NS4=",
-						"Num": 5
-					},
-					"Properties": {
-						"ID": "20240530101000-xwfcabo",
-						"id": "20240530101000-jmxnm5t",
-						"updated": "20240530101000"
-					},
-					"Children": [
-						{
-							"ID": "20240530101000-2sdpoz6",
-							"Type": "NodeParagraph",
-							"Properties": {
-								"ID": "20240530101000-5i2td7j",
-								"id": "20240530101000-2sdpoz6",
-								"updated": "20240530101000"
-							},
-							"Children": [
-								{
-									"Type": "NodeText",
-									"Data": "クラウドバックアップのスナップショットをローカルにダウンロードした後は、"
+									"Data": " と "
 								},
 								{
 									"Type": "NodeTextMark",
-									"TextMarkType": "block-ref",
-									"TextMarkBlockRefID": "20240530101000-stu3s9h",
-									"TextMarkBlockRefSubtype": "s",
-									"TextMarkTextContent": "データスナップショットのロールバック"
+									"TextMarkType": "kbd",
+									"TextMarkTextContent": "クラウドスナップショット"
 								},
 								{
 									"Type": "NodeText",
-									"Data": "を行うことでデータを復元できます"
+									"Data": " で一覧を切り替えます"
 								}
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20260914101605-2iswd6u",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20260914101605-2iswd6u",
+				"updated": "20260914101605"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "一部のバックアップタグを削除する方法については、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20260914101605-9l0hxqv",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "タグ付きスナップショットの一括管理"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "を参照してください。"
 				}
 			]
 		},
@@ -402,6 +383,94 @@
 							]
 						}
 					]
+				}
+			]
+		},
+		{
+			"ID": "20240530101000-jmxnm5t",
+			"Type": "NodeHeading",
+			"Properties": {
+				"ID": "20240530101000-xwfcabo",
+				"id": "20240530101000-jmxnm5t",
+				"updated": "20261201173238"
+			},
+			"HeadingLevel": 2,
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "クラウドのバックアップを手元に戻す"
+				}
+			]
+		},
+		{
+			"ID": "20261201173238-lc2rkmw",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"id": "20261201173238-lc2rkmw",
+				"updated": "20261201173238"
+			},
+			"Children": [
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "履歴"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " - "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "データスナップショット"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を開き、"
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "タグ付きスナップショット"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " に切り替えます。クラウド側の一覧で該当するタグを探し、その行の "
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "kbd",
+					"TextMarkTextContent": "ダウンロード"
+				},
+				{
+					"Type": "NodeText",
+					"Data": " を選びます。完了したらローカルの一覧でスナップショットを開き、内容を確認します。"
+				}
+			]
+		},
+		{
+			"ID": "20240530101000-2sdpoz6",
+			"Type": "NodeParagraph",
+			"Properties": {
+				"ID": "20240530101000-5i2td7j",
+				"id": "20240530101000-2sdpoz6",
+				"updated": "20261128143005"
+			},
+			"Children": [
+				{
+					"Type": "NodeText",
+					"Data": "復元前に、残したい現在の内容を別途保存してください。ダウンロードはスナップショットを端末に取得する操作で、ロールバックを実行すると現在のデータがスナップショットのデータで置き換わります。 手順は次を参照してください："
+				},
+				{
+					"Type": "NodeTextMark",
+					"TextMarkType": "block-ref",
+					"TextMarkBlockRefID": "20240530101000-stu3s9h",
+					"TextMarkBlockRefSubtype": "s",
+					"TextMarkTextContent": "データスナップショットのロールバック"
+				},
+				{
+					"Type": "NodeText",
+					"Data": "。復元後は必要なドキュメントとアセットを開いて確認します。削除済みの暗号化ノートブックを復元する場合は、暗号化ノートブックの章で対応するマスターパスワード、ノートブックとグローバルキーのバックアップを先に確認してください。既存のノートブック内の一つのドキュメントを戻す場合とは異なります。"
 				}
 			]
 		},
